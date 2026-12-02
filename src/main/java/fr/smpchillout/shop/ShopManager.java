@@ -103,7 +103,7 @@ public final class ShopManager {
         }
     }
 
-    void save() {
+    public void save() {
         YamlConfiguration yml = new YamlConfiguration();
         unreadable.forEach((key, section) -> yml.set("shops." + key, section));
         for (Shop shop : shops.values()) {
@@ -237,7 +237,7 @@ public final class ShopManager {
         ensureEntity(shop);
     }
 
-    void despawnAll() {
+    public void despawnAll() {
         for (Shop shop : shops.values()) {
             Entity entity = entity(shop);
             if (entity != null) entity.remove();
