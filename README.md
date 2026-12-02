@@ -9,6 +9,7 @@ Plugin Paper 1.21.x tout-en-un pour un SMP chill.
 
 **Reroll des villageois**
 - Accroupis-toi + clic droit sur un villageois qui a un métier : un menu montre ses offres, avec un bouton **Changer les offres** (si personne n'a encore échangé avec lui) et un bouton **Échanger**.
+- Dans l'écran d'échange normal : appuie sur **F** en survolant une case pour changer les offres.
 
 **Boutiques (marchands PNJ)**
 - `/shop item` donne le *Créateur de boutique* : clic droit sur un coffre/tonneau (le stock), puis clic droit sur un bloc pour placer le marchand.
