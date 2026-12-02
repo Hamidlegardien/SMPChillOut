@@ -1,6 +1,7 @@
 package fr.smpchillout.shop;
 
 import fr.smpchillout.Items;
+import fr.smpchillout.claim.ClaimManager;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import io.papermc.paper.event.player.PlayerPurchaseEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -46,15 +47,17 @@ public final class ShopListener implements Listener {
 
     private final Plugin plugin;
     private final ShopManager shops;
+    private final ClaimManager claims;
     /** Player -> chest chosen with the creation item. */
     private final Map<UUID, Location> selected = new ConcurrentHashMap<>();
     /** Player -> shop waiting for a new place / a new name. Renaming is read from the async chat thread. */
     private final Map<UUID, UUID> moving = new ConcurrentHashMap<>();
     private final Map<UUID, UUID> renaming = new ConcurrentHashMap<>();
 
-    public ShopListener(Plugin plugin, ShopManager shops) {
+    public ShopListener(Plugin plugin, ShopManager shops, ClaimManager claims) {
         this.plugin = plugin;
         this.shops = shops;
+        this.claims = claims;
     }
 
     // ---------- talking to a shop ----------
@@ -242,6 +245,10 @@ public final class ShopListener implements Listener {
             Shop shop = shops.shops.get(moveId);
             if (shop == null) return;
             Location target = placeOn(event, player);
+            if (!claims.canBuild(player, target)) {
+                player.sendMessage(Items.text("Ce terrain appartient à quelqu'un d'autre.", NamedTextColor.RED));
+                return;
+            }
             if (!shop.isAdmin() && !shops.nearChest(shop.chest, target)) {
                 player.sendMessage(Items.text("Trop loin du coffre de la boutique (max " + (int) shops.maxChestDistance + " blocs).", NamedTextColor.RED));
                 return;
@@ -261,7 +268,7 @@ public final class ShopListener implements Listener {
         Block block = event.getClickedBlock();
 
         if (ShopManager.isStockBlock(block)) {
-            if (!shops.locks.canAccess(player, block)) {
+            if (!shops.locks.canAccess(player, block) || !claims.canBuild(player, block.getLocation())) {
                 player.sendMessage(Items.text("Ce coffre ne t'appartient pas.", NamedTextColor.RED));
             } else if (shops.shopUsingChest(block) != null) {
                 player.sendMessage(Items.text("Ce coffre est déjà le stock d'une boutique.", NamedTextColor.RED));
@@ -282,6 +289,10 @@ public final class ShopListener implements Listener {
         if (!ShopManager.isStockBlock(chestBlock) || !shops.locks.canAccess(player, chestBlock) || shops.shopUsingChest(chestBlock) != null) {
             selected.remove(uuid);
             player.sendMessage(Items.text("Ce coffre n'est plus disponible, choisis-en un autre.", NamedTextColor.RED));
+            return;
+        }
+        if (!claims.canBuild(player, target)) {
+            player.sendMessage(Items.text("Ce terrain appartient à quelqu'un d'autre.", NamedTextColor.RED));
             return;
         }
         if (!shops.nearChest(chest, target)) {

@@ -255,6 +255,7 @@ public final class ShopManager {
             living.setAI(false);
             living.setRemoveWhenFarAway(false);
             living.setCollidable(false);
+            living.setCanPickupItems(false); // foxes and allays would grab dropped items
         }
         if (entity instanceof Ageable ageable) ageable.setAdult();
         if (entity instanceof WanderingTrader trader) trader.setDespawnDelay(0);

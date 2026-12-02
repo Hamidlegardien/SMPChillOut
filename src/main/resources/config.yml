@@ -3,3 +3,16 @@ shops:
   max-par-joueur: 5
   # Distance maximum (en blocs) entre une boutique et son coffre de stock.
   distance-max-coffre: 15
+
+claims:
+  # Chunks que chaque joueur peut protéger gratuitement.
+  chunks-gratuits: 4
+  # /claim acheter : prend "prix" x "objet" dans l'inventaire et donne "chunks" de plus.
+  achat:
+    objet: DIAMOND
+    prix: 64
+    chunks: 4
+
+homes:
+  # Nombre de homes par joueur.
+  max: 3

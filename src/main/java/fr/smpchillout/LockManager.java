@@ -106,6 +106,14 @@ public final class LockManager {
         }
     }
 
+    /** Gives this single block a fresh lock (no trusted players). */
+    public void resetLock(Block part, UUID owner) {
+        edit(part, data -> {
+            data.remove(trustedKey);
+            data.set(ownerKey, PersistentDataType.STRING, owner.toString());
+        });
+    }
+
     public void unlock(Block block) {
         for (Block part : parts(block)) {
             edit(part, data -> {

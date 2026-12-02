@@ -2,7 +2,7 @@ name: SMPChillOut
 version: '${project.version}'
 main: fr.smpchillout.SMPChillOut
 api-version: '1.21'
-description: Poubelle, reroll des villageois, protection des coffres et boutiques.
+description: Poubelle, reroll, coffres verrouillés, boutiques, claims, tombes, homes, TPA, sit, tree capitator...
 
 commands:
   shop:
@@ -27,6 +27,57 @@ commands:
     description: Retire l'accès à ton conteneur à un joueur.
     usage: /untrust <joueur>
     permission: smpchillout.lock
+  sit:
+    description: S'asseoir (refais /sit pour te relever).
+    permission: smpchillout.sit
+  lay:
+    description: S'allonger.
+    permission: smpchillout.sit
+  claim:
+    description: Protéger le chunk où tu es.
+    usage: /claim [info|liste|acheter|trust|untrust|voir]
+    permission: smpchillout.claim
+  unclaim:
+    description: Libérer le chunk où tu es (/unclaim tout pour tous).
+    permission: smpchillout.claim
+  sethome:
+    description: Définir un home.
+    usage: /sethome [nom]
+    permission: smpchillout.home
+  home:
+    description: Aller à un home.
+    usage: /home [nom]
+    permission: smpchillout.home
+  delhome:
+    description: Supprimer un home.
+    usage: /delhome [nom]
+    permission: smpchillout.home
+  homes:
+    description: Liste de tes homes.
+    permission: smpchillout.home
+  tpa:
+    description: Demander à se téléporter à un joueur.
+    usage: /tpa <joueur>
+    permission: smpchillout.tpa
+  tpahere:
+    description: Demander à un joueur de venir à toi.
+    usage: /tpahere <joueur>
+    permission: smpchillout.tpa
+  tpaccept:
+    description: Accepter une demande de téléportation.
+    permission: smpchillout.tpa
+  tpdeny:
+    description: Refuser une demande de téléportation.
+    permission: smpchillout.tpa
+  spawn:
+    description: Aller au spawn.
+    permission: smpchillout.spawn
+  setspawn:
+    description: Définir le spawn ici.
+    permission: smpchillout.setspawn
+  back:
+    description: Revenir à ta position avant ta dernière téléportation ou ta mort.
+    permission: smpchillout.back
 
 permissions:
   smpchillout.trash:
@@ -44,3 +95,37 @@ permissions:
   smpchillout.lock.bypass:
     description: Ouvrir/casser tous les conteneurs verrouillés.
     default: op
+  smpchillout.sit:
+    default: true
+  smpchillout.shulker:
+    description: Ouvrir une shulker en main (clic droit dans le vide).
+    default: true
+  smpchillout.harvest:
+    description: Récolte et replante au clic droit.
+    default: true
+  smpchillout.treecapitator:
+    default: true
+  smpchillout.graves:
+    description: Tombe à la mort.
+    default: true
+  smpchillout.graves.admin:
+    description: Ouvrir les tombes des autres.
+    default: op
+  smpchillout.claim:
+    default: true
+  smpchillout.claim.admin:
+    description: Construire partout, unclaim les autres, pas de limite.
+    default: op
+  smpchillout.home:
+    default: true
+  smpchillout.home.illimite:
+    description: Pas de limite de homes.
+    default: op
+  smpchillout.tpa:
+    default: true
+  smpchillout.spawn:
+    default: true
+  smpchillout.setspawn:
+    default: op
+  smpchillout.back:
+    default: true

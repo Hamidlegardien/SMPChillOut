@@ -51,9 +51,11 @@ public final class LockListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         Block block = event.getBlockPlaced();
-        if (!LockManager.isLockable(block) || locks.ownerOf(block) != null) return;
-        UUID existing = locks.anyOwner(block);
-        locks.lock(block, existing != null ? existing : event.getPlayer().getUniqueId());
+        if (!LockManager.isLockable(block)) return;
+        // Only the other half of a double chest counts: a lock copied from the item (old owner) does not.
+        UUID existing = null;
+        for (Block part : locks.parts(block)) if (!part.equals(block) && existing == null) existing = locks.ownerOf(part);
+        locks.resetLock(block, existing != null ? existing : event.getPlayer().getUniqueId());
         if (existing == null) {
             event.getPlayer().sendActionBar(Component.text("Conteneur verrouillé (/unlock pour retirer)", NamedTextColor.GREEN));
         }

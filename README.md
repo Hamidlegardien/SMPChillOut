@@ -19,6 +19,26 @@ Plugin Paper 1.21.x tout-en-un pour un SMP chill.
 - `/shop admin` (op) : boutique à stock infini. `/shop list` : tes boutiques (`/shop list all` pour les admins).
 - `config.yml` : nombre max de boutiques par joueur et distance max boutique ↔ coffre.
 
+**Claims (terrains)**
+- `/claim` protège le chunk où tu es. 4 chunks gratuits, puis `/claim acheter` : +4 chunks pour 64 diamants pris dans ton inventaire (réglable dans `config.yml`).
+- Sur ton terrain, personne d'autre ne peut casser, poser, ouvrir, utiliser de seau, taper tes animaux, item frames ou armor stands. Pas d'explosions, de feu, d'endermen, ni d'eau/lave/pistons venant de l'extérieur.
+- `/claim trust <joueur>` / `/claim untrust <joueur>` (tous tes terrains), `/claim info`, `/claim liste`, `/claim voir` (bordure en particules), `/unclaim`, `/unclaim tout`.
+
+**Tombes**
+- À ta mort, tes objets et ton XP vont dans ta tête posée au sol. Toi seul peux la récupérer (clic droit ou casser), l'armure se remet sur toi. Les coordonnées sont dans le chat, et `/back` t'y ramène.
+
+**Homes et téléportation**
+- `/sethome [nom]`, `/home [nom]`, `/delhome [nom]`, `/homes` (3 par joueur, réglable).
+- `/tpa <joueur>`, `/tpahere <joueur>`, `/tpaccept`, `/tpdeny` (boutons cliquables, expire après 60 s).
+- `/spawn`, `/setspawn` (op), `/back` (avant ta dernière téléportation ou ta mort).
+
+**Petits plus**
+- **Tree capitator** : casser une bûche avec une hache coupe tout l'arbre au-dessus. Accroupi = une seule bûche. 1 point de durabilité par bûche (Solidité marche), s'arrête avant de casser la hache. Seulement les vrais arbres (avec des feuilles naturelles) : les maisons en bois ne risquent rien.
+- **Récolte au clic droit** : blé, carottes, patates, betteraves, verrues, cacao mûrs sont récoltés et replantés.
+- **Shulker en main** : clic droit dans le vide avec une shulker pour l'ouvrir.
+- **S'asseoir** : clic droit main vide sur un escalier ou une dalle, ou `/sit`. `/lay` pour s'allonger. Accroupis-toi pour te relever.
+- **Têtes** : tuer un joueur te donne sa tête.
+
 **Protection des conteneurs** (coffres, tonneaux, fours, entonnoirs, shulkers...)
 - Tout conteneur posé est verrouillé automatiquement à ton nom.
 - Personne d'autre ne peut l'ouvrir ni le casser, les explosions ne le détruisent pas, et les entonnoirs des autres ne peuvent pas le vider.
@@ -35,6 +55,14 @@ Plugin Paper 1.21.x tout-en-un pour un SMP chill.
 | `smpchillout.lock.bypass` | op |
 | `smpchillout.shop.create` | tout le monde |
 | `smpchillout.shop.admin` | op |
+| `smpchillout.claim` | tout le monde |
+| `smpchillout.claim.admin` | op |
+| `smpchillout.graves` | tout le monde |
+| `smpchillout.graves.admin` | op |
+| `smpchillout.home`, `.tpa`, `.spawn`, `.back` | tout le monde |
+| `smpchillout.home.illimite` | op |
+| `smpchillout.setspawn` | op |
+| `smpchillout.sit`, `.shulker`, `.harvest`, `.treecapitator` | tout le monde |
 
 ## Compiler
 
