@@ -112,6 +112,15 @@ public final class SpawnArea implements Listener {
         return dx * dx + dz * dz <= (double) radius * radius;
     }
 
+    /** True if any block of this chunk is inside the protected spawn circle. */
+    public boolean touches(org.bukkit.Chunk chunk) {
+        if (spawn == null || chunk.getWorld() != spawn.getWorld()) return false;
+        double minX = chunk.getX() << 4, minZ = chunk.getZ() << 4;
+        double dx = spawn.getX() - Math.max(minX, Math.min(spawn.getX(), minX + 16)); // nearest point of the chunk
+        double dz = spawn.getZ() - Math.max(minZ, Math.min(spawn.getZ(), minZ + 16));
+        return dx * dx + dz * dz <= (double) radius * radius;
+    }
+
     /** True (and a message) if a non-admin is trying to change the spawn. */
     private boolean denied(Player player, Location location) {
         if (!isInside(location) || player.hasPermission(ADMIN)) return false;

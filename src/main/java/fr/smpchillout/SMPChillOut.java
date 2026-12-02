@@ -61,7 +61,7 @@ public final class SMPChillOut extends JavaPlugin {
         LockCommand lockCommand = new LockCommand(locks);
         for (String name : List.of("lock", "unlock", "trust", "untrust")) getCommand(name).setExecutor(lockCommand);
         for (String name : List.of("sit", "lay")) getCommand(name).setExecutor(sit);
-        ClaimCommand claimCommand = new ClaimCommand(this, claims);
+        ClaimCommand claimCommand = new ClaimCommand(this, claims, spawnArea);
         for (String name : List.of("claim", "unclaim")) getCommand(name).setExecutor(claimCommand);
         for (String name : List.of("sethome", "home", "delhome", "homes", "tpa", "tpahere", "tpaccept", "tpdeny", "spawn", "setspawn", "back")) {
             getCommand(name).setExecutor(teleports);

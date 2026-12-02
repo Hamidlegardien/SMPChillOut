@@ -23,10 +23,12 @@ public final class ClaimCommand implements TabExecutor {
 
     private final Plugin plugin;
     private final ClaimManager claims;
+    private final fr.smpchillout.SpawnArea spawn;
 
-    public ClaimCommand(Plugin plugin, ClaimManager claims) {
+    public ClaimCommand(Plugin plugin, ClaimManager claims, fr.smpchillout.SpawnArea spawn) {
         this.plugin = plugin;
         this.claims = claims;
+        this.spawn = spawn;
     }
 
     static String name(UUID uuid) {
@@ -71,7 +73,9 @@ public final class ClaimCommand implements TabExecutor {
                 UUID owner = claims.owner(here);
                 int used = claims.claimsOf(me).size();
                 int limit = claims.limit(me);
-                if (owner != null) {
+                if (spawn.touches(chunk)) {
+                    send(player, "Impossible de claim le spawn.", NamedTextColor.RED);
+                } else if (owner != null) {
                     send(player, owner.equals(me) ? "Ce chunk est déjà à toi." : "Ce chunk appartient à " + name(owner) + ".", NamedTextColor.YELLOW);
                 } else if (!admin && used >= limit) {
                     send(player, "Tu as utilisé tes " + limit + " chunks. /claim acheter : +1 chunk pour "
