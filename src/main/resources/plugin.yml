@@ -1,0 +1,36 @@
+name: SMPChillOut
+version: '${project.version}'
+main: fr.smpchillout.SMPChillOut
+api-version: '1.21'
+description: Poubelle, reroll des villageois et protection des coffres.
+
+commands:
+  trash:
+    description: Ouvre une poubelle (les objets sont supprimés à la fermeture).
+    aliases: [poubelle]
+    permission: smpchillout.trash
+  lock:
+    description: Verrouille le conteneur que tu regardes.
+    permission: smpchillout.lock
+  unlock:
+    description: Déverrouille le conteneur que tu regardes.
+    permission: smpchillout.lock
+  trust:
+    description: Donne accès à ton conteneur à un joueur.
+    usage: /trust <joueur>
+    permission: smpchillout.lock
+  untrust:
+    description: Retire l'accès à ton conteneur à un joueur.
+    usage: /untrust <joueur>
+    permission: smpchillout.lock
+
+permissions:
+  smpchillout.trash:
+    default: true
+  smpchillout.reroll:
+    default: true
+  smpchillout.lock:
+    default: true
+  smpchillout.lock.bypass:
+    description: Ouvrir/casser tous les conteneurs verrouillés.
+    default: op
