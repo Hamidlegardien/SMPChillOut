@@ -1,0 +1,5 @@
+shops:
+  # Nombre maximum de boutiques par joueur (les admins n'ont pas de limite).
+  max-par-joueur: 5
+  # Distance maximum (en blocs) entre une boutique et son coffre de stock.
+  distance-max-coffre: 15

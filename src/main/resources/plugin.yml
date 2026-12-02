@@ -2,9 +2,13 @@ name: SMPChillOut
 version: '${project.version}'
 main: fr.smpchillout.SMPChillOut
 api-version: '1.21'
-description: Poubelle, reroll des villageois et protection des coffres.
+description: Poubelle, reroll des villageois, protection des coffres et boutiques.
 
 commands:
+  shop:
+    description: Boutiques (marchands PNJ).
+    aliases: [shops, boutique]
+    usage: /shop <item|list|admin>
   trash:
     description: Ouvre une poubelle (les objets sont supprimés à la fermeture).
     aliases: [poubelle]
@@ -31,6 +35,12 @@ permissions:
     default: true
   smpchillout.lock:
     default: true
+  smpchillout.shop.create:
+    description: Créer ses propres boutiques.
+    default: true
+  smpchillout.shop.admin:
+    description: Boutiques admin, modifier toutes les boutiques, pas de limite.
+    default: op
   smpchillout.lock.bypass:
     description: Ouvrir/casser tous les conteneurs verrouillés.
     default: op
