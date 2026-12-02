@@ -29,18 +29,18 @@ public final class ClaimManager {
     private final Map<UUID, Integer> bought = new HashMap<>();
     private final Map<UUID, Set<UUID>> trusted = new HashMap<>();
     final int free;
-    final int perPurchase;
-    final int price;
+    /** Price of the 1st, 2nd, 3rd... extra chunk; the last price repeats. */
+    final List<Integer> prices;
     final Material currency;
 
     public ClaimManager(JavaPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "claims.yml");
         plugin.saveDefaultConfig();
-        this.free = plugin.getConfig().getInt("claims.chunks-gratuits", 4);
-        this.perPurchase = plugin.getConfig().getInt("claims.achat.chunks", 4);
-        this.price = plugin.getConfig().getInt("claims.achat.prix", 64);
-        Material material = Material.matchMaterial(plugin.getConfig().getString("claims.achat.objet", "DIAMOND"));
+        this.free = plugin.getConfig().getInt("claims.chunks-gratuits", 2);
+        List<Integer> list = plugin.getConfig().getIntegerList("claims.prix");
+        this.prices = list.isEmpty() ? List.of(2, 4, 6, 8, 12, 16, 24, 32, 48, 64) : list;
+        Material material = Material.matchMaterial(plugin.getConfig().getString("claims.objet", "DIAMOND"));
         this.currency = material == null ? Material.DIAMOND : material;
         load();
     }
@@ -78,7 +78,12 @@ public final class ClaimManager {
     }
 
     int limit(UUID owner) {
-        return free + bought.getOrDefault(owner, 0) * perPurchase;
+        return free + bought.getOrDefault(owner, 0);
+    }
+
+    /** What the next extra chunk costs this player. */
+    int nextPrice(UUID owner) {
+        return prices.get(Math.min(bought.getOrDefault(owner, 0), prices.size() - 1));
     }
 
     void claim(String key, UUID owner) {
@@ -117,7 +122,9 @@ public final class ClaimManager {
         if (players == null) return;
         for (String id : players.getKeys(false)) {
             UUID uuid = UUID.fromString(id);
-            bought.put(uuid, players.getInt(id + ".achats"));
+            // 1.2.0 sold packs of 4 chunks ("achats"); now each bought chunk is counted ("chunks-achetes").
+            bought.put(uuid, players.contains(id + ".chunks-achetes")
+                    ? players.getInt(id + ".chunks-achetes") : players.getInt(id + ".achats") * 4);
             Set<UUID> set = new HashSet<>();
             for (String t : players.getStringList(id + ".amis")) set.add(UUID.fromString(t));
             trusted.put(uuid, set);
@@ -132,7 +139,7 @@ public final class ClaimManager {
         Set<UUID> people = new HashSet<>(bought.keySet());
         people.addAll(trusted.keySet());
         for (UUID uuid : people) {
-            yml.set("joueurs." + uuid + ".achats", bought.getOrDefault(uuid, 0));
+            yml.set("joueurs." + uuid + ".chunks-achetes", bought.getOrDefault(uuid, 0));
             yml.set("joueurs." + uuid + ".amis", trusted.getOrDefault(uuid, Set.of()).stream().map(UUID::toString).toList());
         }
         try {

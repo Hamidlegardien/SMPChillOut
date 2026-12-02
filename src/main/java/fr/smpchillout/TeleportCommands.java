@@ -36,6 +36,7 @@ public final class TeleportCommands implements TabExecutor, Listener {
     }
 
     private final JavaPlugin plugin;
+    private final SpawnArea spawnArea;
     private final File file;
     private final YamlConfiguration data;
     private final int maxHomes;
@@ -43,11 +44,15 @@ public final class TeleportCommands implements TabExecutor, Listener {
     /** Target player -> pending request. */
     private final Map<UUID, Request> requests = new HashMap<>();
 
-    public TeleportCommands(JavaPlugin plugin) {
+    public TeleportCommands(JavaPlugin plugin, SpawnArea spawnArea) {
         this.plugin = plugin;
+        this.spawnArea = spawnArea;
         this.file = new File(plugin.getDataFolder(), "homes.yml");
         this.data = YamlConfiguration.loadConfiguration(file);
         this.maxHomes = plugin.getConfig().getInt("homes.max", 3);
+        // 1.2.0 kept the spawn in homes.yml: move it to the spawn area.
+        Location old = location("spawn");
+        if (old != null && spawnArea.location() == null) spawnArea.set(old);
     }
 
     @Override
@@ -95,13 +100,22 @@ public final class TeleportCommands implements TabExecutor, Listener {
                 Player from = Bukkit.getPlayer(request.from());
                 if (from != null) send(from, player.getName() + " a refusé ta demande.", NamedTextColor.RED);
             }
-            case "spawn" -> teleport(player, spawn(), "Téléporté au spawn.");
+            case "spawn" -> {
+                if (arg != null && arg.equalsIgnoreCase("creer") && player.hasPermission("smpchillout.setspawn")) {
+                    if (args.length < 2 || !args[1].equalsIgnoreCase("confirmer")) {
+                        send(player, "Ça construit le spawn autour de toi et RASE un cercle de 18 blocs (tout ce qui est au-dessus du sol). "
+                                + "Tape /spawn creer confirmer", NamedTextColor.GOLD);
+                        return true;
+                    }
+                    spawnArea.build(player);
+                    send(player, "Spawn construit et défini ici, protégé sur " + plugin.getConfig().getInt("spawn.rayon-protection", 20) + " blocs.", NamedTextColor.GREEN);
+                    return true;
+                }
+                teleport(player, spawn(), "Téléporté au spawn.");
+            }
             case "setspawn" -> {
-                Location location = player.getLocation();
-                data.set("spawn", location);
-                save();
-                location.getWorld().setSpawnLocation(location);
-                send(player, "Spawn défini ici.", NamedTextColor.GREEN);
+                spawnArea.set(player.getLocation());
+                send(player, "Spawn défini ici (protégé sur " + plugin.getConfig().getInt("spawn.rayon-protection", 20) + " blocs).", NamedTextColor.GREEN);
             }
             case "back" -> {
                 Location location = back.get(player.getUniqueId());
@@ -198,7 +212,7 @@ public final class TeleportCommands implements TabExecutor, Listener {
     // ---------- helpers ----------
 
     private Location spawn() {
-        Location saved = location("spawn");
+        Location saved = spawnArea.location();
         return saved != null ? saved : Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
     }
 
@@ -247,6 +261,7 @@ public final class TeleportCommands implements TabExecutor, Listener {
         return switch (command.getName()) {
             case "home", "delhome" -> new ArrayList<>(homes(player)).stream().filter(n -> n.startsWith(args[0].toLowerCase())).toList();
             case "tpa", "tpahere" -> null; // player names
+            case "spawn" -> sender.hasPermission("smpchillout.setspawn") ? List.of("creer") : List.of();
             default -> List.of();
         };
     }

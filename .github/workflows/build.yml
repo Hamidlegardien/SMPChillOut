@@ -19,14 +19,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-      - run: mvn -B package
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: SMPChillOut
-          path: target/SMPChillOut-*.jar
+          path: build/libs/SMPChillOut-*.jar
       - name: Attach jar to GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
-        run: gh release create "$GITHUB_REF_NAME" target/SMPChillOut-*.jar --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" build/libs/SMPChillOut-*.jar --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

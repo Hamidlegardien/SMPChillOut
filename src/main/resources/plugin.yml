@@ -1,5 +1,5 @@
 name: SMPChillOut
-version: '${project.version}'
+version: '${version}'
 main: fr.smpchillout.SMPChillOut
 api-version: '1.21'
 description: Poubelle, reroll, coffres verrouillés, boutiques, claims, tombes, homes, TPA, sit, tree capitator...
@@ -27,6 +27,18 @@ commands:
     description: Retire l'accès à ton conteneur à un joueur.
     usage: /untrust <joueur>
     permission: smpchillout.lock
+  craft:
+    description: Ouvre une table de craft.
+    aliases: [workbench, wb]
+    permission: smpchillout.craft
+  treecapitator:
+    description: Réglages du Tree Capitator.
+    aliases: [tc]
+    permission: smpchillout.treecapitator.admin
+  item:
+    description: Items spéciaux (hopper de chunk, houes...).
+    aliases: [items]
+    permission: smpchillout.item
   sit:
     description: S'asseoir (refais /sit pour te relever).
     permission: smpchillout.sit
@@ -70,7 +82,8 @@ commands:
     description: Refuser une demande de téléportation.
     permission: smpchillout.tpa
   spawn:
-    description: Aller au spawn.
+    description: Aller au spawn (/spawn creer pour le construire, op).
+    usage: /spawn [creer]
     permission: smpchillout.spawn
   setspawn:
     description: Définir le spawn ici.
@@ -129,3 +142,14 @@ permissions:
     default: op
   smpchillout.back:
     default: true
+  smpchillout.craft:
+    default: true
+  smpchillout.treecapitator.admin:
+    description: Panneau de réglages du Tree Capitator.
+    default: op
+  smpchillout.item:
+    description: Prendre les items spéciaux avec /item.
+    default: op
+  smpchillout.spawn.admin:
+    description: Construire et casser au spawn protégé.
+    default: op

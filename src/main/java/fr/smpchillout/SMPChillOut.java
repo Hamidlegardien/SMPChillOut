@@ -25,7 +25,10 @@ public final class SMPChillOut extends JavaPlugin {
         shops = new ShopManager(this, locks);
         sit = new SitListener(this);
         shulkers = new ShulkerListener(this);
-        TeleportCommands teleports = new TeleportCommands(this);
+        SpawnArea spawnArea = new SpawnArea(this);
+        TeleportCommands teleports = new TeleportCommands(this, spawnArea);
+        TreeCapitator trees = new TreeCapitator(this, claims);
+        SpecialItems specialItems = new SpecialItems(this);
 
         PluginManager pm = getServer().getPluginManager();
         pm.registerEvents(new LockListener(locks), this);
@@ -35,12 +38,25 @@ public final class SMPChillOut extends JavaPlugin {
         pm.registerEvents(new HeadListener(), this);
         pm.registerEvents(new Graves(this), this);
         pm.registerEvents(new HarvestListener(claims), this);
-        pm.registerEvents(new TreeListener(claims), this);
+        pm.registerEvents(trees, this);
+        pm.registerEvents(specialItems, this);
+        pm.registerEvents(new ChunkHoppers(this), this);
+        pm.registerEvents(spawnArea, this);
+        try {
+            // Built for 1.21.11 internals: on another version only this part is skipped.
+            pm.registerEvents(new fr.smpchillout.jei.RecipeHandler(), this);
+        } catch (Throwable e) {
+            getLogger().warning("Pont JEI désactivé (version du serveur non prise en charge) : " + e);
+        }
         pm.registerEvents(sit, this);
         pm.registerEvents(shulkers, this);
         pm.registerEvents(teleports, this);
 
-        getCommand("trash").setExecutor(new TrashCommand());
+        TrashCommand trash = new TrashCommand();
+        getCommand("trash").setExecutor(trash);
+        getCommand("craft").setExecutor(trash);
+        getCommand("treecapitator").setExecutor(trees);
+        getCommand("item").setExecutor(specialItems);
         getCommand("shop").setExecutor(new ShopCommand(shops));
         LockCommand lockCommand = new LockCommand(locks);
         for (String name : List.of("lock", "unlock", "trust", "untrust")) getCommand(name).setExecutor(lockCommand);

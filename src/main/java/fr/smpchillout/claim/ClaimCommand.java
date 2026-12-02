@@ -74,8 +74,8 @@ public final class ClaimCommand implements TabExecutor {
                 if (owner != null) {
                     send(player, owner.equals(me) ? "Ce chunk est déjà à toi." : "Ce chunk appartient à " + name(owner) + ".", NamedTextColor.YELLOW);
                 } else if (!admin && used >= limit) {
-                    send(player, "Tu as utilisé tes " + limit + " chunks. /claim acheter : +" + claims.perPurchase
-                            + " chunks pour " + claims.price + " " + itemName() + ".", NamedTextColor.RED);
+                    send(player, "Tu as utilisé tes " + limit + " chunks. /claim acheter : +1 chunk pour "
+                            + claims.nextPrice(me) + " " + itemName() + ".", NamedTextColor.RED);
                 } else {
                     claims.claim(here, me);
                     send(player, "Chunk protégé ! (" + (used + 1) + "/" + limit + ")", NamedTextColor.GREEN);
@@ -86,7 +86,7 @@ public final class ClaimCommand implements TabExecutor {
                 UUID owner = claims.owner(here);
                 send(player, "Ce chunk : " + (owner == null ? "libre" : "à " + name(owner)), NamedTextColor.GOLD);
                 send(player, "Tes chunks : " + claims.claimsOf(me).size() + "/" + claims.limit(me)
-                        + " — /claim acheter : +" + claims.perPurchase + " pour " + claims.price + " " + itemName(), NamedTextColor.GRAY);
+                        + " — prochain chunk : " + claims.nextPrice(me) + " " + itemName() + " (/claim acheter)", NamedTextColor.GRAY);
                 List<String> friends = claims.trusted(me).stream().map(ClaimCommand::name).toList();
                 send(player, "Tes amis : " + (friends.isEmpty() ? "aucun" : String.join(", ", friends)), NamedTextColor.GRAY);
             }
@@ -99,15 +99,17 @@ public final class ClaimCommand implements TabExecutor {
                 }
             }
             case "acheter" -> {
+                int price = claims.nextPrice(me);
                 ItemStack cost = new ItemStack(claims.currency);
-                if (!player.getInventory().containsAtLeast(cost, claims.price)) {
-                    send(player, "Il te faut " + claims.price + " " + itemName() + " dans ton inventaire.", NamedTextColor.RED);
+                if (!player.getInventory().containsAtLeast(cost, price)) {
+                    send(player, "Il te faut " + price + " " + itemName() + " dans ton inventaire.", NamedTextColor.RED);
                     return true;
                 }
-                cost.setAmount(claims.price);
+                cost.setAmount(price);
                 player.getInventory().removeItem(cost);
                 claims.addPurchase(me);
-                send(player, "+" + claims.perPurchase + " chunks ! Tu peux maintenant en avoir " + claims.limit(me) + ".", NamedTextColor.GREEN);
+                send(player, "+1 chunk pour " + price + " " + itemName() + " ! Tu peux maintenant en avoir " + claims.limit(me)
+                        + ". Le prochain coûtera " + claims.nextPrice(me) + ".", NamedTextColor.GREEN);
             }
             case "trust", "untrust" -> {
                 if (args.length != 2) {

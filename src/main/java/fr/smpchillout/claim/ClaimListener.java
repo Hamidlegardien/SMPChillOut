@@ -74,7 +74,7 @@ public final class ClaimListener implements Listener {
 
     private boolean denied(Player player, Location location) {
         if (claims.canBuild(player, location)) return false;
-        player.sendActionBar(Component.text("Terrain de " + ClaimCommand.name(claims.ownerAt(location)), NamedTextColor.RED));
+        player.sendActionBar(Component.text("Claim de " + ClaimCommand.name(claims.ownerAt(location)), NamedTextColor.RED));
         return true;
     }
 
@@ -269,7 +269,7 @@ public final class ClaimListener implements Listener {
             player.sendActionBar(Component.text("Zone libre", NamedTextColor.GRAY));
         } else {
             lastOwner.put(player.getUniqueId(), owner);
-            player.sendActionBar(Component.text("Terrain de " + ClaimCommand.name(owner), NamedTextColor.GOLD));
+            player.sendActionBar(Component.text("Claim de " + ClaimCommand.name(owner), NamedTextColor.GOLD));
         }
     }
 

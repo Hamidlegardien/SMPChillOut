@@ -1,6 +1,6 @@
 # SMPChillOut
 
-Plugin Paper 1.21.x tout-en-un pour un SMP chill.
+Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 
 ## Fonctions
 
@@ -20,20 +20,45 @@ Plugin Paper 1.21.x tout-en-un pour un SMP chill.
 - `config.yml` : nombre max de boutiques par joueur et distance max boutique ↔ coffre.
 
 **Claims (terrains)**
-- `/claim` protège le chunk où tu es. 4 chunks gratuits, puis `/claim acheter` : +4 chunks pour 64 diamants pris dans ton inventaire (réglable dans `config.yml`).
+- `/claim` protège le chunk où tu es. 2 chunks gratuits, puis `/claim acheter` : +1 chunk, payé en diamants depuis ton inventaire. Le prix monte doucement : 2, 4, 6, 8, 12, 16, 24, 32, 48 puis 64 diamants par chunk (réglable dans `config.yml`).
+- En entrant sur un terrain : « Claim de <joueur> ».
 - Sur ton terrain, personne d'autre ne peut casser, poser, ouvrir, utiliser de seau, taper tes animaux, item frames ou armor stands. Pas d'explosions, de feu, d'endermen, ni d'eau/lave/pistons venant de l'extérieur.
 - `/claim trust <joueur>` / `/claim untrust <joueur>` (tous tes terrains), `/claim info`, `/claim liste`, `/claim voir` (bordure en particules), `/unclaim`, `/unclaim tout`.
 
 **Tombes**
-- À ta mort, tes objets et ton XP vont dans ta tête posée au sol. Toi seul peux la récupérer (clic droit ou casser), l'armure se remet sur toi. Les coordonnées sont dans le chat, et `/back` t'y ramène.
+- À ta mort, tes objets et la moitié de ton XP vont dans ta tête posée au sol. Toi seul peux la récupérer (clic droit ou casser), l'armure se remet sur toi. Les coordonnées sont dans le chat, et `/back` t'y ramène.
 
 **Homes et téléportation**
 - `/sethome [nom]`, `/home [nom]`, `/delhome [nom]`, `/homes` (3 par joueur, réglable).
 - `/tpa <joueur>`, `/tpahere <joueur>`, `/tpaccept`, `/tpdeny` (boutons cliquables, expire après 60 s).
-- `/spawn`, `/setspawn` (op), `/back` (avant ta dernière téléportation ou ta mort).
+- `/spawn`, `/back` (avant ta dernière téléportation ou ta mort).
+
+**Spawn**
+- `/spawn creer` (op) construit un spawn autour de toi : fontaine, place pavée, chemins, bancs (clic droit pour s'asseoir), lanternes, jardin fleuri, cerisiers, haie et panneau de bienvenue. Attention, ça rase un cercle de 18 blocs au-dessus du sol (confirmation demandée).
+- `/setspawn` (op) définit le spawn sans rien construire.
+- Les nouveaux joueurs et ceux sans lit apparaissent au spawn. Il est protégé sur 20 blocs : pas de casse, pas de PvP, pas de monstres, pas d'explosions. Portes, boutons, bancs et tables de craft restent utilisables.
+
+**Items spéciaux** (`/item`, op : ouvre un double coffre, clic pour prendre, Shift + clic pour un stack)
+- **Hopper de chunk** : aspire tous les objets au sol de son chunk (1 par chunk). À mettre dans une boutique.
+- **Houe du Jardinier I à V** : clic droit sur une culture mûre pour récolter et replanter une zone. Elle monte de niveau en récoltant :
+
+| Niveau | Houe | Zone | Enchantements | Cultures pour monter |
+|---|---|---|---|---|
+| I | pierre | 1x1 | Fortune I, Solidité I | 250 |
+| II | fer | 3x3 | Fortune II, Solidité II | 1 000 |
+| III | or | 3x3 | Fortune III, Solidité III, Raccommodage | 3 000 |
+| IV | diamant | 5x5 | Fortune V, Solidité V, Raccommodage | 8 000 |
+| V | netherite | 7x7 | Fortune X, Solidité X, Raccommodage | max |
+
+**JEI**
+- Les joueurs avec JEI (Fabric ou NeoForge) voient les recettes du serveur. Basé sur [JEI Recipe Bridge](https://github.com/Mrbysco/JEIRecipeBridge) de Mrbysco (licence MIT). Ne marche qu'en 1.21.11 ; sur une autre version, seule cette partie est désactivée.
+
+**Autres commandes**
+- `/craft` : table de craft portable.
 
 **Petits plus**
-- **Tree capitator** : casser une bûche avec une hache coupe tout l'arbre au-dessus. Accroupi = une seule bûche. 1 point de durabilité par bûche (Solidité marche), s'arrête avant de casser la hache. Seulement les vrais arbres (avec des feuilles naturelles) : les maisons en bois ne risquent rien.
+- **Tree capitator** (comme le data pack Tree Capitator) : casser une bûche avec une hache coupe toutes les bûches du même bois au-dessus, et les feuilles. Accroupi = une seule bûche. 1 point de durabilité par bûche, s'arrête avant de casser la hache. Seulement les arbres naturels : les maisons en bois ne risquent rien. Arbres du Nether désactivés par défaut.
+- `/treecapitator` (op) : panneau de réglages. Pour chaque hache, choisis quels arbres elle peut abattre, et active/désactive les feuilles, l'accroupi, l'usure.
 - **Récolte au clic droit** : blé, carottes, patates, betteraves, verrues, cacao mûrs sont récoltés et replantés.
 - **Shulker en main** : clic droit dans le vide avec une shulker pour l'ouvrir.
 - **S'asseoir** : clic droit main vide sur un escalier ou une dalle, ou `/sit`. `/lay` pour s'allonger. Accroupis-toi pour te relever.
@@ -62,11 +87,12 @@ Plugin Paper 1.21.x tout-en-un pour un SMP chill.
 | `smpchillout.home`, `.tpa`, `.spawn`, `.back` | tout le monde |
 | `smpchillout.home.illimite` | op |
 | `smpchillout.setspawn` | op |
-| `smpchillout.sit`, `.shulker`, `.harvest`, `.treecapitator` | tout le monde |
+| `smpchillout.sit`, `.shulker`, `.harvest`, `.treecapitator`, `.craft` | tout le monde |
+| `smpchillout.treecapitator.admin`, `.item`, `.spawn.admin` | op |
 
 ## Compiler
 
 ```
-mvn package
+gradle build
 ```
-Le jar est dans `target/`. Chaque push sur GitHub le compile aussi (onglet Actions), et un tag `v1.0.0` crée une release avec le jar.
+Le jar est dans `build/libs/`. Chaque push sur GitHub le compile aussi (onglet Actions), et un tag `v1.0.0` crée une release avec le jar.

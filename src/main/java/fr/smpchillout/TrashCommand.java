@@ -16,6 +16,10 @@ public final class TrashCommand implements CommandExecutor {
             sender.sendMessage("Commande réservée aux joueurs.");
             return true;
         }
+        if (command.getName().equals("craft")) {
+            player.openWorkbench(null, true);
+            return true;
+        }
         // An inventory with no holder is never saved: whatever is left inside is gone on close.
         player.openInventory(Bukkit.createInventory(null, 54,
                 Component.text("Poubelle (supprimé à la fermeture)", NamedTextColor.DARK_RED)));

@@ -6,12 +6,14 @@ shops:
 
 claims:
   # Chunks que chaque joueur peut protéger gratuitement.
-  chunks-gratuits: 4
-  # /claim acheter : prend "prix" x "objet" dans l'inventaire et donne "chunks" de plus.
-  achat:
-    objet: DIAMOND
-    prix: 64
-    chunks: 4
+  chunks-gratuits: 2
+  # /claim acheter : +1 chunk. Prix du 1er, 2e, 3e... chunk acheté ; le dernier prix se répète.
+  objet: DIAMOND
+  prix: [2, 4, 6, 8, 12, 16, 24, 32, 48, 64]
+
+spawn:
+  # Rayon (en blocs) du spawn protégé autour du point de spawn.
+  rayon-protection: 20
 
 homes:
   # Nombre de homes par joueur.

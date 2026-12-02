@@ -83,7 +83,8 @@ public final class Graves implements Listener {
         if (event.getKeepInventory() || !player.hasPermission("smpchillout.graves")) return;
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack drop : event.getDrops()) if (drop != null && !drop.getType().isAir()) items.add(drop.clone());
-        if (items.isEmpty() && event.getDroppedExp() == 0) return;
+        int xp = totalXp(player) / 2; // half of everything the player had
+        if (items.isEmpty() && xp == 0) return;
 
         Block spot = findSpot(player.getLocation());
         if (spot == null) return; // nowhere to put it (e.g. fell into an empty void): vanilla drops
@@ -95,7 +96,7 @@ public final class Graves implements Listener {
         grave.x = spot.getX();
         grave.y = spot.getY();
         grave.z = spot.getZ();
-        grave.xp = event.getDroppedExp();
+        grave.xp = xp;
         grave.items = items;
         event.getDrops().clear();
         event.setDroppedExp(0);
@@ -113,6 +114,15 @@ public final class Graves implements Listener {
         save();
         player.sendMessage(Component.text("Ta tombe est en " + grave.x + " " + grave.y + " " + grave.z
                 + " (" + grave.world + "). Clic droit dessus pour tout récupérer, ou /back.", NamedTextColor.GOLD));
+    }
+
+    /** All XP points the player has, from their level and progress bar. */
+    static int totalXp(Player player) {
+        int level = player.getLevel();
+        int base = level <= 16 ? level * level + 6 * level
+                : level <= 31 ? (int) (2.5 * level * level - 40.5 * level + 360)
+                : (int) (4.5 * level * level - 162.5 * level + 2220);
+        return base + Math.round(player.getExp() * player.getExpToLevel());
     }
 
     /** The death block, or the first free block above it. */
