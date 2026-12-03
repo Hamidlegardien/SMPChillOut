@@ -11,13 +11,17 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -34,6 +38,7 @@ public final class Spawners implements Listener {
     public static final int MAX_STACK = 64;
     private static NamespacedKey typeKey;
     private static NamespacedKey stackKey;
+    private static NamespacedKey labelKey;
 
     private final Plugin plugin;
 
@@ -41,6 +46,7 @@ public final class Spawners implements Listener {
         this.plugin = plugin;
         typeKey = new NamespacedKey(plugin, "spawner_mob");
         stackKey = new NamespacedKey(plugin, "spawner_stack");
+        labelKey = new NamespacedKey(plugin, "spawner_label");
     }
 
     public static Component mobName(EntityType type) {
@@ -79,6 +85,42 @@ public final class Spawners implements Listener {
         spawner.setMaxNearbyEntities(6 * stack);
         spawner.setSpawnCount(4 * stack);
         spawner.update(true, false);
+        TextDisplay label = label(spawner.getBlock());
+        Component text = Component.text("x" + stack + " ", NamedTextColor.GOLD).append(spawner.getSpawnedType() == null
+                ? Component.text("Spawner", NamedTextColor.LIGHT_PURPLE) : mobName(spawner.getSpawnedType()).color(NamedTextColor.LIGHT_PURPLE));
+        if (label != null) {
+            label.text(text);
+        } else {
+            spawner.getWorld().spawn(spawner.getLocation().add(0.5, 1.3, 0.5), TextDisplay.class, display -> {
+                display.text(text);
+                display.setBillboard(Display.Billboard.CENTER);
+                display.getPersistentDataContainer().set(labelKey, PersistentDataType.BYTE, (byte) 1);
+            });
+        }
+    }
+
+    /** The "x3 Zombie" text floating above a spawner, if any. */
+    private static TextDisplay label(Block block) {
+        for (TextDisplay display : block.getWorld().getNearbyEntitiesByType(TextDisplay.class, block.getLocation().add(0.5, 1.3, 0.5), 0.3)) {
+            if (display.getPersistentDataContainer().has(labelKey)) return display;
+        }
+        return null;
+    }
+
+    private static void removeLabel(Block block) {
+        TextDisplay label = label(block);
+        if (label != null) label.remove();
+    }
+
+    // MONITOR: the block list is final (spawn and claim protection already removed their blocks).
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        event.blockList().stream().filter(b -> b.getType() == Material.SPAWNER).forEach(Spawners::removeLabel);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent event) {
+        event.blockList().stream().filter(b -> b.getType() == Material.SPAWNER).forEach(Spawners::removeLabel);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -135,6 +177,12 @@ public final class Spawners implements Listener {
             event.setCancelled(true);
             setStack(spawner, stack - 1);
             player.sendActionBar(Component.text("Spawner x" + (stack - 1), NamedTextColor.LIGHT_PURPLE));
+        } else {
+            // Checked next tick: another plugin may still cancel the break.
+            Block block = event.getBlock();
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                if (block.getType() != Material.SPAWNER) removeLabel(block);
+            });
         }
     }
 

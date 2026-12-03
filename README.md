@@ -71,7 +71,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 
 **Spawners**
 - Casser un spawner avec Toucher de soie le donne (avec son mob).
-- Spawners empilables : pose un spawner sur ou à côté d'un spawner du même mob, ils fusionnent en un seul bloc (x2, x3... jusqu'à x64) qui fait apparaître autant de fois plus de mobs. Le casser en retire un.
+- Spawners empilables : pose un spawner sur ou à côté d'un spawner du même mob, ils fusionnent en un seul bloc (x2, x3... jusqu'à x64) qui fait apparaître autant de fois plus de mobs. Le nombre est écrit au-dessus (ex : « x3 Zombie »). Le casser en retire un.
 - Les oeufs sur les spawners sont réservés aux admins.
 
 **Compte (/register, /login)**
