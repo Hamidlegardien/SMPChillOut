@@ -1,0 +1,96 @@
+# Prix du /shop, en MAD. Modifiable à chaud : les changements s'appliquent à la prochaine ouverture du /shop.
+# Les noms sont ceux des objets Minecraft (https://jd.papermc.io/paper/org/bukkit/Material.html).
+
+# Prix de vente d'UN objet.
+vente:
+  # --- Agriculture ---
+  WHEAT: 2
+  WHEAT_SEEDS: 1
+  CARROT: 1
+  POTATO: 1
+  BEETROOT: 2
+  MELON_SLICE: 1
+  MELON: 9
+  PUMPKIN: 6
+  SUGAR_CANE: 2
+  CACTUS: 2
+  BAMBOO: 1
+  KELP: 1
+  COCOA_BEANS: 2
+  NETHER_WART: 3
+  SWEET_BERRIES: 1
+  GLOW_BERRIES: 2
+  APPLE: 3
+  HAY_BLOCK: 18
+  EGG: 2
+  HONEY_BOTTLE: 6
+  LEATHER: 4
+  FEATHER: 1
+  BEEF: 2
+  PORKCHOP: 2
+  CHICKEN: 2
+  MUTTON: 2
+  COD: 2
+  SALMON: 3
+  # --- Butin de monstres ---
+  ROTTEN_FLESH: 1
+  BONE: 2
+  STRING: 2
+  SPIDER_EYE: 3
+  GUNPOWDER: 4
+  SLIME_BALL: 5
+  ENDER_PEARL: 15
+  BLAZE_ROD: 15
+  # --- Bois ---
+  OAK_LOG: 2
+  SPRUCE_LOG: 2
+  BIRCH_LOG: 2
+  JUNGLE_LOG: 2
+  ACACIA_LOG: 2
+  DARK_OAK_LOG: 2
+  MANGROVE_LOG: 2
+  CHERRY_LOG: 2
+  PALE_OAK_LOG: 2
+  # --- Ressources ---
+  COAL: 5
+  COAL_BLOCK: 45
+  RAW_COPPER: 3
+  COPPER_INGOT: 4
+  RAW_IRON: 12
+  IRON_INGOT: 15
+  IRON_BLOCK: 135
+  RAW_GOLD: 16
+  GOLD_INGOT: 20
+  GOLD_BLOCK: 180
+  REDSTONE: 3
+  REDSTONE_BLOCK: 27
+  LAPIS_LAZULI: 4
+  LAPIS_BLOCK: 36
+  QUARTZ: 4
+  AMETHYST_SHARD: 5
+  OBSIDIAN: 8
+  EMERALD: 50
+  EMERALD_BLOCK: 450
+  DIAMOND: 100
+  DIAMOND_BLOCK: 900
+  ANCIENT_DEBRIS: 450
+  NETHERITE_SCRAP: 400
+  NETHERITE_INGOT: 2000
+
+# Prix d'achat d'un spawner, par mob (https://jd.papermc.io/paper/org/bukkit/entity/EntityType.html).
+spawners:
+  PIG: 150000
+  COW: 150000
+  SHEEP: 150000
+  CHICKEN: 150000
+  ZOMBIE: 250000
+  SKELETON: 300000
+  SPIDER: 300000
+  CAVE_SPIDER: 300000
+  CREEPER: 400000
+  SLIME: 500000
+  MAGMA_CUBE: 500000
+  WITCH: 600000
+  BLAZE: 750000
+  ENDERMAN: 1000000
+  IRON_GOLEM: 1500000

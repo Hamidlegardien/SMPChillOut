@@ -1,0 +1,14 @@
+# Infos du serveur, affichées dans la barre de droite (scoreboard) et la liste des joueurs (Tab).
+# Modifiable à chaud : la barre se met à jour dans la seconde.
+# Couleurs : &0-&9, &a-&f, &l gras, &o italique, &n souligné (ex : "&6&lSMP Chill Out").
+
+nom: "&6&lSMP Chill Out"
+ip: "play.monserveur.fr"
+
+# Les 4 lignes du panneau de bienvenue du spawn (15 caractères max par ligne).
+# Le panneau est mis à jour dès que tu enregistres ce fichier (et au /spawn creer).
+panneau-bienvenue:
+  - "&2&lBienvenue"
+  - "sur"
+  - "&6SMP Chill Out"
+  - "Bon jeu !"

@@ -2,13 +2,29 @@ name: SMPChillOut
 version: '${version}'
 main: fr.smpchillout.SMPChillOut
 api-version: '1.21'
-description: Poubelle, reroll, coffres verrouillés, boutiques, claims, tombes, homes, TPA, sit, tree capitator...
+description: Poubelle, reroll, coffres verrouillés, boutiques, shop en MAD, spawners, login, claims, tombes, homes, TPA, sit, tree capitator...
 
 commands:
   shop:
-    description: Boutiques (marchands PNJ).
+    description: Shop (vendre contre des MAD, spawners) et boutiques PNJ.
     aliases: [shops, boutique]
-    usage: /shop <item|list|admin>
+    usage: /shop [item|list|admin|aide]
+  coins:
+    description: Ton argent (MAD).
+    aliases: [money, mad, argent]
+    usage: /coins [joueur] | /coins payer <joueur> <montant>
+  register:
+    description: Créer ton compte.
+    aliases: [reg]
+    usage: /register <mot de passe> <mot de passe>
+  login:
+    description: Se connecter.
+    aliases: [l]
+    usage: /login <mot de passe>
+  unregister:
+    description: Supprimer le compte d'un joueur (il refera /register).
+    usage: /unregister <joueur>
+    permission: smpchillout.auth.admin
   trash:
     description: Ouvre une poubelle (les objets sont supprimés à la fermeture).
     aliases: [poubelle]
@@ -149,6 +165,12 @@ permissions:
     default: op
   smpchillout.item:
     description: Prendre les items spéciaux avec /item.
+    default: op
+  smpchillout.coins.admin:
+    description: /coins donner|retirer, et les oeufs sur les spawners.
+    default: op
+  smpchillout.auth.admin:
+    description: /unregister.
     default: op
   smpchillout.spawn.admin:
     description: Construire et casser au spawn protégé.

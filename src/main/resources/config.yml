@@ -12,8 +12,8 @@ claims:
   prix: [2, 4, 6, 8, 12, 16, 24, 32, 48, 64]
 
 spawn:
-  # Rayon (en blocs) du spawn protégé autour du point de spawn.
-  rayon-protection: 20
+  # Rayon (en blocs) du spawn protégé autour du point de spawn (au moins 36 : le spawn construit fait 32).
+  rayon-protection: 36
 
 homes:
   # Nombre de homes par joueur.

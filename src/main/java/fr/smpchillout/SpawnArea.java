@@ -57,12 +57,12 @@ import java.util.Set;
 
 /**
  * The server spawn: where new players and players without a bed appear, protected in a radius
- * (20 blocks by default) for everyone but admins. "/spawn creer" builds a small plaza there.
+ * (36 blocks by default) for everyone but admins. "/spawn creer" builds it (radius 32).
  */
 public final class SpawnArea implements Listener {
 
     public static final String ADMIN = "smpchillout.spawn.admin";
-    private static final int BUILD_RADIUS = 16;
+    public static final int BUILD_RADIUS = 32;
     private static final Set<Material> USABLE = Set.of(Material.CRAFTING_TABLE, Material.ENCHANTING_TABLE,
             Material.ENDER_CHEST, Material.BELL, Material.CARTOGRAPHY_TABLE, Material.STONECUTTER, Material.LOOM);
     private static final Set<Material> HARMLESS_ITEMS = Set.of(Material.BOW, Material.CROSSBOW, Material.TRIDENT,
@@ -75,17 +75,29 @@ public final class SpawnArea implements Listener {
     private final File file;
     private final int radius;
     private Location spawn;
+    private Location sign;
 
     public SpawnArea(JavaPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "spawn.yml");
-        this.radius = plugin.getConfig().getInt("spawn.rayon-protection", 20);
+        // The protection always covers the built spawn.
+        this.radius = Math.max(plugin.getConfig().getInt("spawn.rayon-protection", 36), BUILD_RADIUS + 4);
+        YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
+        this.spawn = load(yml, "spawn");
+        this.sign = load(yml, "panneau");
+    }
+
+    private static Location load(YamlConfiguration yml, String path) {
         try {
-            Location saved = YamlConfiguration.loadConfiguration(file).getLocation("spawn");
-            this.spawn = saved != null && saved.getWorld() != null ? saved : null;
+            Location saved = yml.getLocation(path);
+            return saved != null && saved.getWorld() != null ? saved : null;
         } catch (IllegalArgumentException unknownWorld) {
-            this.spawn = null;
+            return null;
         }
+    }
+
+    public int radius() {
+        return radius;
     }
 
     /** The spawn set with /setspawn or /spawn creer, or null. */
@@ -98,6 +110,7 @@ public final class SpawnArea implements Listener {
         location.getWorld().setSpawnLocation(location);
         YamlConfiguration yml = new YamlConfiguration();
         yml.set("spawn", spawn);
+        yml.set("panneau", sign);
         try {
             yml.save(file);
         } catch (IOException e) {
@@ -260,9 +273,19 @@ public final class SpawnArea implements Listener {
 
     // ---------- building ----------
 
+    /** Writes the lines of serveur.yml on the welcome sign. Called when serveur.yml changes. */
+    public void updateSign() {
+        if (sign == null || sign.getWorld() == null || !(sign.getBlock().getState() instanceof Sign state)) return;
+        List<Component> lines = Hud.welcomeLines(plugin);
+        for (int i = 0; i < 4; i++) state.getSide(Side.FRONT).line(i, lines.get(i));
+        state.setWaxed(true);
+        state.update(true, false);
+    }
+
     /**
-     * Builds the plaza centered on the player's feet: fountain, paved rings, paths, benches,
-     * lamps, a flower garden with cherry trees and a hedge. Then sets the spawn there.
+     * Builds the spawn centered on the player's feet (radius 32): a big fountain on a paved plaza,
+     * four long avenues lined with lamps and benches ending in arches, four diagonal garden alleys,
+     * a circular promenade, flower gardens with cherry trees and a hedge. Then sets the spawn there.
      */
     public void build(Player player) {
         World world = player.getWorld();
@@ -276,7 +299,7 @@ public final class SpawnArea implements Listener {
         for (int dx = -r - 2; dx <= r + 2; dx++) {
             for (int dz = -r - 2; dz <= r + 2; dz++) {
                 if (dx * dx + dz * dz > (r + 2) * (r + 2)) continue;
-                for (int y = y0 + 1; y <= Math.min(y0 + 24, world.getMaxHeight() - 1); y++) {
+                for (int y = y0 + 1; y <= Math.min(y0 + 30, world.getMaxHeight() - 1); y++) {
                     Block block = world.getBlockAt(cx + dx, y, cz + dz);
                     if (!block.isEmpty()) block.setType(Material.AIR, false);
                 }
@@ -289,50 +312,45 @@ public final class SpawnArea implements Listener {
             }
         }
 
-        // 2. Floor: paths, paved rings, garden, hedge.
+        // 2. Floor: plaza, avenues, diagonal alleys, promenade ring, gardens, hedge.
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
                 double d = Math.sqrt(dx * dx + dz * dz);
-                if (d > r + 0.5) continue;
+                if (d > r + 0.5 || d <= 5.5) continue; // outside, or the fountain built below
                 Block floor = world.getBlockAt(cx + dx, y0, cz + dz);
-                boolean path = Math.abs(dx) <= 1 || Math.abs(dz) <= 1;
-                if (d <= 3.5) continue; // fountain, built below
-                if (path) {
-                    floor.setType(dx == 0 || dz == 0 ? Material.SMOOTH_STONE : Material.POLISHED_ANDESITE, false);
-                } else if (d < 5) {
-                    floor.setType(Material.POLISHED_ANDESITE, false);
-                } else if (d < 6) {
-                    floor.setType(Material.CHISELED_STONE_BRICKS, false);
-                } else if (d < 9.5) {
-                    floor.setType(((int) d) % 2 == 0 ? Material.STONE_BRICKS : Material.POLISHED_ANDESITE, false);
-                } else if (d < 10.5) {
-                    floor.setType(Material.CHISELED_STONE_BRICKS, false);
+                int ax = Math.abs(dx), az = Math.abs(dz);
+                int across = Math.min(ax, az); // distance to the avenue's middle line
+                if (d < 8) {
+                    floor.setType(d >= 7 ? Material.CHISELED_STONE_BRICKS : Material.POLISHED_ANDESITE, false);
+                } else if (across <= 2) {
+                    floor.setType(across == 0 ? Material.SMOOTH_STONE : across == 1 ? Material.POLISHED_ANDESITE : Material.STONE_BRICKS, false);
+                } else if (d >= 18 && d < 21) {
+                    floor.setType(d < 19 || d >= 20 ? Material.STONE_BRICKS : Material.POLISHED_ANDESITE, false);
+                } else if (Math.abs(ax - az) <= 1) {
+                    floor.setType(ax == az ? Material.MOSSY_STONE_BRICKS : Material.DIRT_PATH, false);
                 } else {
                     floor.setType(Material.GRASS_BLOCK, false);
                     Block above = floor.getRelative(BlockFace.UP);
                     if (d > r - 0.5) {
-                        Leaves hedge = (Leaves) Material.AZALEA_LEAVES.createBlockData();
-                        hedge.setPersistent(true);
-                        above.setBlockData(hedge, false);
-                    } else if (random.nextDouble() < 0.3) {
+                        leaves(above, Material.AZALEA_LEAVES);
+                        leaves(above.getRelative(BlockFace.UP), Material.AZALEA_LEAVES);
+                    } else if (random.nextDouble() < 0.25) {
                         above.setType(FLOWERS.get(random.nextInt(FLOWERS.size())), false);
-                    } else if (random.nextDouble() < 0.04) {
-                        Leaves bush = (Leaves) Material.FLOWERING_AZALEA_LEAVES.createBlockData();
-                        bush.setPersistent(true);
-                        above.setBlockData(bush, false);
+                    } else if (random.nextDouble() < 0.03) {
+                        leaves(above, Material.FLOWERING_AZALEA_LEAVES);
                     }
                 }
             }
         }
 
-        // 3. Fountain: sunken basin lit from below, rim, central pillar with a water source on top.
-        for (int dx = -4; dx <= 4; dx++) {
-            for (int dz = -4; dz <= 4; dz++) {
+        // 3. Fountain: sunken lit basin, rim, a pillar with a slab tier and a water source on top.
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -6; dz <= 6; dz++) {
                 double d = Math.sqrt(dx * dx + dz * dz);
-                if (d > 3.5) continue;
+                if (d > 5.5) continue;
                 Block base = world.getBlockAt(cx + dx, y0 - 1, cz + dz);
                 Block level = base.getRelative(BlockFace.UP);
-                if (d <= 2.5) {
+                if (d <= 4.5) {
                     base.setType((dx + dz) % 2 == 0 ? Material.SEA_LANTERN : Material.PRISMARINE_BRICKS, false);
                     level.setType(Material.WATER);
                 } else {
@@ -342,58 +360,90 @@ public final class SpawnArea implements Listener {
                 }
             }
         }
-        for (int y = y0; y <= y0 + 2; y++) world.getBlockAt(cx, y, cz).setType(Material.CHISELED_STONE_BRICKS, false);
-        world.getBlockAt(cx, y0 + 3, cz).setType(Material.WATER);
-
-        // 4. Lamps: four near the fountain, eight around the garden.
-        for (int[] p : new int[][]{{4, 4}, {-4, 4}, {4, -4}, {-4, -4}}) {
-            world.getBlockAt(cx + p[0], y0 + 1, cz + p[1]).setType(Material.STONE_BRICK_WALL);
-            world.getBlockAt(cx + p[0], y0 + 2, cz + p[1]).setType(Material.LANTERN, false);
+        for (int y = y0; y <= y0 + 3; y++) world.getBlockAt(cx, y, cz).setType(Material.CHISELED_STONE_BRICKS, false);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx != 0 || dz != 0) world.getBlockAt(cx + dx, y0 + 2, cz + dz).setType(Material.PRISMARINE_BRICK_SLAB, false);
+            }
         }
+        world.getBlockAt(cx, y0 + 4, cz).setType(Material.WATER);
+
+        // 4. Lamps around the plaza, along the avenues and around the promenade.
+        for (int[] p : new int[][]{{5, 5}, {-5, 5}, {5, -5}, {-5, -5}}) lamp(world.getBlockAt(cx + p[0], y0 + 1, cz + p[1]), Material.STONE_BRICK_WALL);
         for (int i = 0; i < 8; i++) {
             double angle = Math.toRadians(22.5 + 45 * i);
-            int x = cx + (int) Math.round(12 * Math.cos(angle));
-            int z = cz + (int) Math.round(12 * Math.sin(angle));
-            world.getBlockAt(x, y0 + 1, z).setType(Material.DARK_OAK_FENCE);
-            world.getBlockAt(x, y0 + 2, z).setType(Material.DARK_OAK_FENCE);
-            world.getBlockAt(x, y0 + 3, z).setType(Material.LANTERN, false);
+            lamp(world.getBlockAt(cx + (int) Math.round(21.5 * Math.cos(angle)), y0 + 1, cz + (int) Math.round(21.5 * Math.sin(angle))), Material.DARK_OAK_FENCE);
         }
 
-        // 5. Benches facing the fountain (right-click them to sit).
-        for (int sx : new int[]{-1, 1}) {
-            for (int sz : new int[]{-1, 1}) {
-                for (int i = 5; i <= 7; i++) {
-                    bench(world.getBlockAt(cx + sx * i, y0 + 1, cz + sz * 8), sz > 0 ? BlockFace.SOUTH : BlockFace.NORTH);
-                    bench(world.getBlockAt(cx + sx * 8, y0 + 1, cz + sz * i), sx > 0 ? BlockFace.EAST : BlockFace.WEST);
+        // 5. Along each avenue: lamps every 6 blocks, benches facing the avenue in between, an arch at the end.
+        for (int[] dir : new int[][]{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}) {
+            int px = dir[1], pz = dir[0]; // across the avenue
+            for (int side : new int[]{-3, 3}) {
+                BlockFace back = face(px * Integer.signum(side), pz * Integer.signum(side));
+                for (int t = 10; t <= r - 4; t += 6) {
+                    lamp(world.getBlockAt(cx + dir[0] * t + px * side, y0 + 1, cz + dir[1] * t + pz * side), Material.DARK_OAK_FENCE);
+                    if (t + 3 > r - 4 || (t + 3 >= 18 && t + 3 < 21)) continue; // keep the promenade crossing free
+                    for (int k = 2; k <= 3; k++) {
+                        bench(world.getBlockAt(cx + dir[0] * (t + k) + px * side, y0 + 1, cz + dir[1] * (t + k) + pz * side), back);
+                    }
                 }
+            }
+            // Arch over the avenue at the hedge.
+            int t = r - 1;
+            for (int a = -3; a <= 3; a++) {
+                int x = cx + dir[0] * t + px * a, z = cz + dir[1] * t + pz * a;
+                if (Math.abs(a) == 3) for (int y = y0 + 1; y <= y0 + 4; y++) world.getBlockAt(x, y, z).setType(Material.STONE_BRICKS, false);
+                world.getBlockAt(x, y0 + 5, z).setType(Math.abs(a) == 3 ? Material.CHISELED_STONE_BRICKS : Material.STONE_BRICKS, false);
+                world.getBlockAt(x, y0 + 6, z).setType(Material.STONE_BRICK_SLAB, false);
+            }
+            Block hanging = world.getBlockAt(cx + dir[0] * t, y0 + 4, cz + dir[1] * t);
+            hanging.setType(Material.LANTERN, false);
+            if (hanging.getBlockData() instanceof org.bukkit.block.data.type.Lantern lantern) {
+                lantern.setHanging(true);
+                hanging.setBlockData(lantern, false);
             }
         }
 
-        // 6. Cherry trees in the garden corners.
-        for (int[] p : new int[][]{{10, 10}, {-10, 10}, {10, -10}, {-10, -10}}) {
-            Location at = new Location(world, cx + p[0], y0 + 1, cz + p[1]);
-            at.getBlock().setType(Material.AIR, false);
-            world.generateTree(at, TreeType.CHERRY);
+        // 6. Cherry trees in the gardens, two rings of eight.
+        for (int i = 0; i < 8; i++) {
+            double angle = Math.toRadians(22.5 + 45 * i);
+            for (double d : new double[]{12, 26}) {
+                Location at = new Location(world, cx + Math.round(d * Math.cos(angle)), y0 + 1, cz + Math.round(d * Math.sin(angle)));
+                at.getBlock().setType(Material.AIR, false);
+                at.clone().subtract(0, 1, 0).getBlock().setType(Material.GRASS_BLOCK, false);
+                world.generateTree(at, TreeType.CHERRY);
+            }
         }
 
-        // 7. Welcome sign, and the spawn point on the south path looking at the fountain.
-        Block signBlock = world.getBlockAt(cx, y0 + 1, cz + 5);
+        // 7. Welcome sign (text from serveur.yml), and the spawn point on the south avenue looking at the fountain.
+        Block signBlock = world.getBlockAt(cx, y0 + 1, cz + 10);
         signBlock.setType(Material.CHERRY_SIGN, false);
         if (signBlock.getBlockData() instanceof Rotatable rotatable) {
             rotatable.setRotation(BlockFace.SOUTH);
             signBlock.setBlockData(rotatable, false);
         }
-        if (signBlock.getState() instanceof Sign sign) {
-            sign.getSide(Side.FRONT).line(0, Component.text("Bienvenue", NamedTextColor.DARK_GREEN));
-            sign.getSide(Side.FRONT).line(1, Component.text("sur"));
-            sign.getSide(Side.FRONT).line(2, Component.text("SMP Chill Out", NamedTextColor.GOLD));
-            sign.getSide(Side.FRONT).line(3, Component.text("Bon jeu !"));
-            sign.setWaxed(true);
-            sign.update(true, false);
-        }
-        Location point = new Location(world, cx + 0.5, y0 + 1, cz + 7.5, 180f, 0f);
+        sign = signBlock.getLocation();
+        updateSign();
+        Location point = new Location(world, cx + 0.5, y0 + 1, cz + 12.5, 180f, 0f);
         set(point);
         player.teleport(point);
+    }
+
+    private static BlockFace face(int x, int z) {
+        return x > 0 ? BlockFace.EAST : x < 0 ? BlockFace.WEST : z > 0 ? BlockFace.SOUTH : BlockFace.NORTH;
+    }
+
+    private static void leaves(Block block, Material type) {
+        Leaves leaves = (Leaves) type.createBlockData();
+        leaves.setPersistent(true);
+        block.setBlockData(leaves, false);
+    }
+
+    /** A lamp post: two posts and a lantern on top. */
+    private static void lamp(Block base, Material post) {
+        base.setType(post);
+        base.getRelative(BlockFace.UP).setType(post);
+        base.getRelative(BlockFace.UP, 2).setType(Material.LANTERN, false);
     }
 
     /** One bench seat: stairs whose high back is on the "back" side. */

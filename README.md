@@ -34,9 +34,10 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - `/spawn`, `/back` (avant ta dernière téléportation ou ta mort).
 
 **Spawn**
-- `/spawn creer` (op) construit un spawn autour de toi : fontaine, place pavée, chemins, bancs (clic droit pour s'asseoir), lanternes, jardin fleuri, cerisiers, haie et panneau de bienvenue. Attention, ça rase un cercle de 18 blocs au-dessus du sol (confirmation demandée).
+- `/spawn creer` (op) construit un grand spawn de 32 blocs de rayon autour de toi : grande fontaine sur une place pavée, 4 longues allées bordées de lanternes et de bancs (clic droit pour s'asseoir) avec une arche au bout, 4 allées de jardin en diagonale, une promenade circulaire, jardins fleuris, 16 cerisiers, haie et panneau de bienvenue. Attention, ça rase un cercle de 34 blocs au-dessus du sol (confirmation demandée).
+- Le texte du panneau de bienvenue se modifie dans `plugins/SMPChillOut/serveur.yml` (`panneau-bienvenue`, 4 lignes, couleurs avec `&`) : le panneau se met à jour dès que tu enregistres le fichier.
 - `/setspawn` (op) définit le spawn sans rien construire.
-- Les nouveaux joueurs et ceux sans lit apparaissent au spawn. Il est protégé sur 20 blocs : pas de casse, pas de PvP, pas de monstres, pas d'explosions. Portes, boutons, bancs et tables de craft restent utilisables.
+- Les nouveaux joueurs et ceux sans lit apparaissent au spawn. Il est protégé sur 36 blocs (`spawn.rayon-protection`) : pas de casse, pas de PvP, pas de monstres, pas d'explosions. Portes, boutons, bancs et tables de craft restent utilisables.
 
 **Items spéciaux** (`/item`, op : ouvre un double coffre, clic pour prendre, Shift + clic pour un stack)
 - **Hopper de chunk** : aspire tous les objets au sol de son chunk (1 par chunk). À mettre dans une boutique.
@@ -49,6 +50,38 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 | III | or | 3x3 | Fortune III, Solidité III, Raccommodage | 3 000 |
 | IV | diamant | 5x5 | Fortune V, Solidité V, Raccommodage | 8 000 |
 | V | netherite | 7x7 | Fortune X, Solidité X, Raccommodage | max |
+
+- **Outils Ultra I à V** (pierre, fer, or, diamant, netherite) : épée, pioche, hache et pelle avec des enchantements au-delà du vanilla.
+
+| Niveau | Efficacité | Tranchant | Butin / Fortune / Affilage | Aura de feu (épée) | Solidité | Raccommodage |
+|---|---|---|---|---|---|---|
+| I | 5 | 5 | 3 | 2 | 3 | oui |
+| II | 8 | 10 | 5 | 3 | 5 | oui |
+| III | 12 | 20 | 8 | 4 | 10 | oui |
+| IV | 20 | 35 | 10 | 5 | 25 | oui |
+| V | 30 | 50 | 15 | 10 | 50 | oui |
+
+Épée : Tranchant, Butin, Affilage, Aura de feu. Pioche : Efficacité, Fortune. Hache : Efficacité, Tranchant. Pelle : Efficacité. Toutes : Solidité, Raccommodage.
+
+**Économie (MAD)**
+- `/coins` : ton solde. `/coins <joueur>` : le solde d'un joueur. `/coins payer <joueur> <montant>` : payer quelqu'un.
+- `/coins donner|retirer <joueur> <montant>` (op).
+- `/shop` : **Vendre** (dépose tes récoltes, butins de monstres, bois et minerais puis clique sur l'émeraude ; ce qui ne se vend pas t'est rendu), **Prix** (ce que rapporte chaque objet), **Spawners** (achète un spawner de cochon, zombie, blaze, enderman, golem de fer... de 150 000 à 1 500 000 MAD, Shift + clic pour acheter).
+- Tous les prix se modifient dans `plugins/SMPChillOut/prix.yml`, pris en compte à la prochaine ouverture du shop.
+
+**Spawners**
+- Casser un spawner avec Toucher de soie le donne (avec son mob).
+- Spawners empilables : pose un spawner sur ou à côté d'un spawner du même mob, ils fusionnent en un seul bloc (x2, x3... jusqu'à x64) qui fait apparaître autant de fois plus de mobs. Le casser en retire un.
+- Les oeufs sur les spawners sont réservés aux admins.
+
+**Compte (/register, /login)**
+- À la connexion, le joueur doit faire `/register <mdp> <mdp>` la première fois, puis `/login <mdp>`. En attendant il ne peut ni bouger, ni parler, ni utiliser de commande, ni toucher à rien, et il est expulsé au bout de 60 s ou de 3 mauvais mots de passe.
+- Les mots de passe sont hachés (PBKDF2 avec sel) dans `auth.yml` et n'apparaissent pas dans la console.
+- `/unregister <joueur>` (op) : supprime le compte d'un joueur qui a oublié son mot de passe.
+
+**Barre de droite et Tab**
+- À droite : nom du serveur, ton pseudo, tes MAD, le nombre de joueurs connectés et leurs pseudos, l'IP. En haut et en bas de la liste Tab : nom, joueurs, IP.
+- Nom et IP dans `plugins/SMPChillOut/serveur.yml` (créé à l'installation, couleurs avec `&`), mis à jour dans la seconde.
 
 **JEI**
 - Les joueurs avec JEI (Fabric ou NeoForge) voient les recettes du serveur. Basé sur [JEI Recipe Bridge](https://github.com/Mrbysco/JEIRecipeBridge) de Mrbysco (licence MIT). Ne marche qu'en 1.21.11 ; sur une autre version, seule cette partie est désactivée.
@@ -89,6 +122,8 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 | `smpchillout.setspawn` | op |
 | `smpchillout.sit`, `.shulker`, `.harvest`, `.treecapitator`, `.craft` | tout le monde |
 | `smpchillout.treecapitator.admin`, `.item`, `.spawn.admin` | op |
+| `smpchillout.coins.admin` (donner/retirer des MAD, oeufs sur spawners) | op |
+| `smpchillout.auth.admin` (`/unregister`) | op |
 
 ## Compiler
 

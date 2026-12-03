@@ -48,6 +48,32 @@ public final class SpecialItems implements Listener, CommandExecutor {
             new HoeTier(Material.DIAMOND_HOE, "Houe du Jardinier IV", NamedTextColor.AQUA, 5, 5, true, 2, 8000),
             new HoeTier(Material.NETHERITE_HOE, "Houe du Jardinier V", NamedTextColor.LIGHT_PURPLE, 10, 10, true, 3, 0));
 
+    /** Ultra tools: 5 tiers (stone to netherite) of each, with enchantments far above vanilla. */
+    public static final String ULTRA = "ultra";
+
+    public enum Tool {
+        EPEE("Épée", "SWORD"), PIOCHE("Pioche", "PICKAXE"), HACHE("Hache", "AXE"), PELLE("Pelle", "SHOVEL");
+
+        final String name;
+        final String suffix;
+
+        Tool(String name, String suffix) {
+            this.name = name;
+            this.suffix = suffix;
+        }
+    }
+
+    private static final String[] TIER_MATERIAL = {"STONE", "IRON", "GOLDEN", "DIAMOND", "NETHERITE"};
+    private static final NamedTextColor[] TIER_COLOR = {NamedTextColor.GRAY, NamedTextColor.WHITE, NamedTextColor.YELLOW,
+            NamedTextColor.AQUA, NamedTextColor.LIGHT_PURPLE};
+    private static final String[] ROMAN = {"I", "II", "III", "IV", "V"};
+    // Enchantment level per tier I..V.
+    private static final int[] EFFICIENCY = {5, 8, 12, 20, 30};
+    private static final int[] UNBREAKING = {3, 5, 10, 25, 50};
+    private static final int[] SHARPNESS = {5, 10, 20, 35, 50};
+    private static final int[] LOOT = {3, 5, 8, 10, 15}; // looting, fortune, sweeping edge
+    private static final int[] FIRE = {2, 3, 4, 5, 10};
+
     private static NamespacedKey specialKey;
     private static NamespacedKey tierKey;
     private static NamespacedKey xpKey;
@@ -63,7 +89,38 @@ public final class SpecialItems implements Listener, CommandExecutor {
         List<ItemStack> items = new ArrayList<>();
         items.add(chunkHopper());
         for (int tier = 1; tier <= HOES.size(); tier++) items.add(hoe(tier, 0));
+        for (Tool tool : Tool.values()) for (int tier = 1; tier <= 5; tier++) items.add(ultra(tool, tier));
         return items;
+    }
+
+    public static ItemStack ultra(Tool tool, int tier) {
+        int i = tier - 1;
+        ItemStack item = new ItemStack(Material.valueOf(TIER_MATERIAL[i] + "_" + tool.suffix));
+        item.editMeta(meta -> {
+            meta.displayName(Items.text(tool.name + " Ultra " + ROMAN[i], TIER_COLOR[i]));
+            switch (tool) {
+                case EPEE -> {
+                    meta.addEnchant(Enchantment.SHARPNESS, SHARPNESS[i], true);
+                    meta.addEnchant(Enchantment.LOOTING, LOOT[i], true);
+                    meta.addEnchant(Enchantment.SWEEPING_EDGE, LOOT[i], true);
+                    meta.addEnchant(Enchantment.FIRE_ASPECT, FIRE[i], true);
+                }
+                case PIOCHE -> {
+                    meta.addEnchant(Enchantment.EFFICIENCY, EFFICIENCY[i], true);
+                    meta.addEnchant(Enchantment.FORTUNE, LOOT[i], true);
+                }
+                case HACHE -> {
+                    meta.addEnchant(Enchantment.EFFICIENCY, EFFICIENCY[i], true);
+                    meta.addEnchant(Enchantment.SHARPNESS, SHARPNESS[i], true);
+                }
+                case PELLE -> meta.addEnchant(Enchantment.EFFICIENCY, EFFICIENCY[i], true);
+            }
+            meta.addEnchant(Enchantment.UNBREAKING, UNBREAKING[i], true);
+            meta.addEnchant(Enchantment.MENDING, 1, true);
+            meta.lore(List.of(Items.text("Niveau " + tier + "/5", NamedTextColor.GOLD)));
+            meta.getPersistentDataContainer().set(specialKey, PersistentDataType.STRING, ULTRA);
+        });
+        return item;
     }
 
     /** The special id of an item ("chunk_hopper", "houe"), or null. */

@@ -3,6 +3,9 @@ package fr.smpchillout;
 import fr.smpchillout.claim.ClaimCommand;
 import fr.smpchillout.claim.ClaimListener;
 import fr.smpchillout.claim.ClaimManager;
+import fr.smpchillout.eco.CoinShop;
+import fr.smpchillout.eco.Coins;
+import fr.smpchillout.eco.Spawners;
 import fr.smpchillout.shop.ShopCommand;
 import fr.smpchillout.shop.ShopListener;
 import fr.smpchillout.shop.ShopManager;
@@ -29,8 +32,13 @@ public final class SMPChillOut extends JavaPlugin {
         TeleportCommands teleports = new TeleportCommands(this, spawnArea);
         TreeCapitator trees = new TreeCapitator(this, claims);
         SpecialItems specialItems = new SpecialItems(this);
+        Auth auth = new Auth(this);
+        Coins coins = new Coins(this);
+        CoinShop coinShop = new CoinShop(this, coins);
+        Hud hud = new Hud(this, coins, spawnArea::updateSign);
 
         PluginManager pm = getServer().getPluginManager();
+        pm.registerEvents(auth, this); // first: nothing happens before /login
         pm.registerEvents(new LockListener(locks), this);
         pm.registerEvents(new RerollListener(this), this);
         pm.registerEvents(new ShopListener(this, shops, claims), this);
@@ -42,6 +50,9 @@ public final class SMPChillOut extends JavaPlugin {
         pm.registerEvents(specialItems, this);
         pm.registerEvents(new ChunkHoppers(this), this);
         pm.registerEvents(spawnArea, this);
+        pm.registerEvents(coinShop, this);
+        pm.registerEvents(new Spawners(this), this);
+        pm.registerEvents(hud, this);
         try {
             // Built for 1.21.11 internals: on another version only this part is skipped.
             pm.registerEvents(new fr.smpchillout.jei.RecipeHandler(), this);
@@ -57,7 +68,9 @@ public final class SMPChillOut extends JavaPlugin {
         getCommand("craft").setExecutor(trash);
         getCommand("treecapitator").setExecutor(trees);
         getCommand("item").setExecutor(specialItems);
-        getCommand("shop").setExecutor(new ShopCommand(shops));
+        getCommand("shop").setExecutor(new ShopCommand(shops, coinShop));
+        getCommand("coins").setExecutor(coins);
+        for (String name : List.of("register", "login", "unregister")) getCommand(name).setExecutor(auth);
         LockCommand lockCommand = new LockCommand(locks);
         for (String name : List.of("lock", "unlock", "trust", "untrust")) getCommand(name).setExecutor(lockCommand);
         for (String name : List.of("sit", "lay")) getCommand(name).setExecutor(sit);

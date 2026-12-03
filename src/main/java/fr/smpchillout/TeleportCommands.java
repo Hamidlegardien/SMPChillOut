@@ -103,19 +103,19 @@ public final class TeleportCommands implements TabExecutor, Listener {
             case "spawn" -> {
                 if (arg != null && arg.equalsIgnoreCase("creer") && player.hasPermission("smpchillout.setspawn")) {
                     if (args.length < 2 || !args[1].equalsIgnoreCase("confirmer")) {
-                        send(player, "Ça construit le spawn autour de toi et RASE un cercle de 18 blocs (tout ce qui est au-dessus du sol). "
+                        send(player, "Ça construit le spawn autour de toi et RASE un cercle de " + (SpawnArea.BUILD_RADIUS + 2) + " blocs (tout ce qui est au-dessus du sol). "
                                 + "Tape /spawn creer confirmer", NamedTextColor.GOLD);
                         return true;
                     }
                     spawnArea.build(player);
-                    send(player, "Spawn construit et défini ici, protégé sur " + plugin.getConfig().getInt("spawn.rayon-protection", 20) + " blocs.", NamedTextColor.GREEN);
+                    send(player, "Spawn construit et défini ici, protégé sur " + spawnArea.radius() + " blocs.", NamedTextColor.GREEN);
                     return true;
                 }
                 teleport(player, spawn(), "Téléporté au spawn.");
             }
             case "setspawn" -> {
                 spawnArea.set(player.getLocation());
-                send(player, "Spawn défini ici (protégé sur " + plugin.getConfig().getInt("spawn.rayon-protection", 20) + " blocs).", NamedTextColor.GREEN);
+                send(player, "Spawn défini ici (protégé sur " + spawnArea.radius() + " blocs).", NamedTextColor.GREEN);
             }
             case "back" -> {
                 Location location = back.get(player.getUniqueId());
