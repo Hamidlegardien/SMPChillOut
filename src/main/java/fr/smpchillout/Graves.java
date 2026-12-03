@@ -113,7 +113,7 @@ public final class Graves implements Listener {
         graves.put(grave.key(), grave);
         save();
         player.sendMessage(Component.text("Ta tombe est en " + grave.x + " " + grave.y + " " + grave.z
-                + " (" + grave.world + "). Clic droit dessus pour tout récupérer, ou /back.", NamedTextColor.GOLD));
+                + " (" + grave.world + "). Clic droit dessus pour tout récupérer.", NamedTextColor.GOLD));
     }
 
     /** All XP points the player has, from their level and progress bar. */

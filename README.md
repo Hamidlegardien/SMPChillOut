@@ -26,12 +26,12 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - `/claim trust <joueur>` / `/claim untrust <joueur>` (tous tes terrains), `/claim info`, `/claim liste`, `/claim voir` (bordure en particules), `/unclaim`, `/unclaim tout`.
 
 **Tombes**
-- À ta mort, tes objets et la moitié de ton XP vont dans ta tête posée au sol. Toi seul peux la récupérer (clic droit ou casser), l'armure se remet sur toi. Les coordonnées sont dans le chat, et `/back` t'y ramène.
+- À ta mort, tes objets et la moitié de ton XP vont dans ta tête posée au sol. Toi seul peux la récupérer (clic droit ou casser), l'armure se remet sur toi. Les coordonnées sont dans le chat.
 
 **Homes et téléportation**
 - `/sethome [nom]`, `/home [nom]`, `/delhome [nom]`, `/homes` (3 par joueur, réglable).
 - `/tpa <joueur>`, `/tpahere <joueur>`, `/tpaccept`, `/tpdeny` (boutons cliquables, expire après 60 s).
-- `/spawn`, `/back` (avant ta dernière téléportation ou ta mort).
+- `/spawn`.
 
 **Spawn**
 - `/spawn creer` (op) construit un grand spawn de 32 blocs de rayon autour de toi : grande fontaine sur une place pavée, 4 longues allées bordées de lanternes et de bancs (clic droit pour s'asseoir) avec une arche au bout, 4 allées de jardin en diagonale, une promenade circulaire, jardins fleuris, 16 cerisiers, haie et panneau de bienvenue. Attention, ça rase un cercle de 34 blocs au-dessus du sol (confirmation demandée).
@@ -117,7 +117,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 | `smpchillout.claim.admin` | op |
 | `smpchillout.graves` | tout le monde |
 | `smpchillout.graves.admin` | op |
-| `smpchillout.home`, `.tpa`, `.spawn`, `.back` | tout le monde |
+| `smpchillout.home`, `.tpa`, `.spawn` | tout le monde |
 | `smpchillout.home.illimite` | op |
 | `smpchillout.setspawn` | op |
 | `smpchillout.sit`, `.shulker`, `.harvest`, `.treecapitator`, `.craft` | tout le monde |

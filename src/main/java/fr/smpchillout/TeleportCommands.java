@@ -12,9 +12,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -27,7 +25,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Homes, TPA, /spawn and /back. Homes and spawn are saved in homes.yml. */
+/** Homes, TPA and /spawn. Homes and spawn are saved in homes.yml. */
 public final class TeleportCommands implements TabExecutor, Listener {
 
     private static final long REQUEST_TIMEOUT_MS = 60_000;
@@ -40,7 +38,6 @@ public final class TeleportCommands implements TabExecutor, Listener {
     private final File file;
     private final YamlConfiguration data;
     private final int maxHomes;
-    private final Map<UUID, Location> back = new HashMap<>();
     /** Target player -> pending request. */
     private final Map<UUID, Request> requests = new HashMap<>();
 
@@ -116,14 +113,6 @@ public final class TeleportCommands implements TabExecutor, Listener {
             case "setspawn" -> {
                 spawnArea.set(player.getLocation());
                 send(player, "Spawn défini ici (protégé sur " + spawnArea.radius() + " blocs).", NamedTextColor.GREEN);
-            }
-            case "back" -> {
-                Location location = back.get(player.getUniqueId());
-                if (location == null || location.getWorld() == null) {
-                    send(player, "Aucun endroit où revenir.", NamedTextColor.YELLOW);
-                } else {
-                    teleport(player, location, "Retour à ta position précédente.");
-                }
             }
             default -> {
                 return false;
@@ -227,7 +216,6 @@ public final class TeleportCommands implements TabExecutor, Listener {
     }
 
     private void teleport(Player player, Location to, String message) {
-        back.put(player.getUniqueId(), player.getLocation());
         player.teleportAsync(to).thenAccept(ok -> {
             if (ok) send(player, message, NamedTextColor.GREEN);
         });
@@ -243,11 +231,6 @@ public final class TeleportCommands implements TabExecutor, Listener {
 
     private static void send(Player player, String message, NamedTextColor color) {
         player.sendMessage(Component.text(message, color));
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onDeath(PlayerDeathEvent event) {
-        back.put(event.getEntity().getUniqueId(), event.getEntity().getLocation());
     }
 
     @EventHandler

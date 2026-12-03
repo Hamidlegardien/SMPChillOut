@@ -104,9 +104,6 @@ commands:
   setspawn:
     description: Définir le spawn ici.
     permission: smpchillout.setspawn
-  back:
-    description: Revenir à ta position avant ta dernière téléportation ou ta mort.
-    permission: smpchillout.back
 
 permissions:
   smpchillout.trash:
@@ -156,8 +153,6 @@ permissions:
     default: true
   smpchillout.setspawn:
     default: op
-  smpchillout.back:
-    default: true
   smpchillout.craft:
     default: true
   smpchillout.treecapitator.admin:
