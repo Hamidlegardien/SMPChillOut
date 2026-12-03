@@ -36,6 +36,7 @@ import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
@@ -262,11 +263,22 @@ public final class SpawnArea implements Listener {
         if (isInside(event.getToBlock().getLocation()) && !isInside(event.getBlock().getLocation())) event.setCancelled(true);
     }
 
-    /** No monsters appear on their own at spawn. */
+    /** No mob at all appears at spawn (eggs, spawners, breeding included); only /summon and plugins (sit seats) can. */
     @EventHandler(ignoreCancelled = true)
     public void onMobSpawn(CreatureSpawnEvent event) {
-        if (event.getEntity() instanceof Enemy && event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.NATURAL
+        CreatureSpawnEvent.SpawnReason reason = event.getSpawnReason();
+        if (reason != CreatureSpawnEvent.SpawnReason.CUSTOM && reason != CreatureSpawnEvent.SpawnReason.COMMAND
                 && isInside(event.getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Players cannot be hurt at spawn (except the void, or they would fall forever). */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerHurt(EntityDamageEvent event) {
+        EntityDamageEvent.DamageCause cause = event.getCause();
+        if (event.getEntity() instanceof Player player && cause != EntityDamageEvent.DamageCause.VOID
+                && cause != EntityDamageEvent.DamageCause.KILL && isInside(player.getLocation())) {
             event.setCancelled(true);
         }
     }

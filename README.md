@@ -37,7 +37,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - `/spawn creer` (op) construit un grand spawn de 32 blocs de rayon autour de toi : grande fontaine sur une place pavée, 4 longues allées bordées de lanternes et de bancs (clic droit pour s'asseoir) avec une arche au bout, 4 allées de jardin en diagonale, une promenade circulaire, jardins fleuris, 16 cerisiers, haie et panneau de bienvenue. Attention, ça rase un cercle de 34 blocs au-dessus du sol (confirmation demandée).
 - Le texte du panneau de bienvenue se modifie dans `plugins/SMPChillOut/serveur.yml` (`panneau-bienvenue`, 4 lignes, couleurs avec `&`) : le panneau se met à jour dès que tu enregistres le fichier.
 - `/setspawn` (op) définit le spawn sans rien construire.
-- Les nouveaux joueurs et ceux sans lit apparaissent au spawn. Il est protégé sur 36 blocs (`spawn.rayon-protection`) : pas de casse, pas de PvP, pas de monstres, pas d'explosions. Portes, boutons, bancs et tables de craft restent utilisables.
+- Les nouveaux joueurs et ceux sans lit apparaissent au spawn. Il est protégé sur 36 blocs (`spawn.rayon-protection`) : pas de casse, pas d'explosions, aucun mob n'y apparaît (ni monstre, ni animal, ni œuf, ni spawner) et les joueurs y sont intouchables (seul le vide tue encore). Portes, boutons, bancs et tables de craft restent utilisables.
 
 **Items spéciaux** (`/item`, op : ouvre un double coffre, clic pour prendre, Shift + clic pour un stack)
 - **Hopper de chunk** : aspire tous les objets au sol de son chunk (1 par chunk). À mettre dans une boutique.

@@ -273,14 +273,14 @@ public final class Auth implements Listener, TabExecutor {
         block(event, event.getWhoClicked());
     }
 
-    /** Not logged in: cannot be hurt, cannot hurt, mobs ignore them. */
-    @EventHandler(priority = EventPriority.LOWEST)
+    /** Not logged in: cannot be hurt, cannot hurt, mobs ignore them. HIGHEST so no other plugin can undo it. */
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onDamage(EntityDamageEvent event) {
         block(event, event.getEntity());
         if (event instanceof EntityDamageByEntityEvent byEntity) block(event, byEntity.getDamager());
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onTarget(EntityTargetEvent event) {
         block(event, event.getTarget());
     }
