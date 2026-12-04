@@ -26,7 +26,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - `/claim trust <joueur>` / `/claim untrust <joueur>` (tous tes terrains), `/claim info`, `/claim liste`, `/claim voir` (bordure en particules), `/unclaim`, `/unclaim tout`.
 
 **Tombes**
-- À ta mort, tes objets et la moitié de ton XP vont dans ta tête posée au sol. Toi seul peux la récupérer (clic droit ou casser), l'armure se remet sur toi. Les coordonnées sont dans le chat.
+- À ta mort, tes objets et la moitié de ton XP vont dans ta tête posée au sol. Toi seul peux la récupérer, même les ops ne peuvent pas (clic droit ou casser), l'armure se remet sur toi. Les coordonnées sont dans le chat.
 
 **Homes et téléportation**
 - `/sethome [nom]`, `/home [nom]`, `/delhome [nom]`, `/homes` (3 par joueur, réglable).
@@ -37,7 +37,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - `/spawn creer` (op) construit un grand spawn de 32 blocs de rayon autour de toi : grande fontaine sur une place pavée, 4 longues allées bordées de lanternes et de bancs (clic droit pour s'asseoir) avec une arche au bout, 4 allées de jardin en diagonale, une promenade circulaire, jardins fleuris, 16 cerisiers, haie et panneau de bienvenue. Attention, ça rase un cercle de 34 blocs au-dessus du sol (confirmation demandée).
 - Le texte du panneau de bienvenue se modifie dans `plugins/SMPChillOut/serveur.yml` (`panneau-bienvenue`, 4 lignes, couleurs avec `&`) : le panneau se met à jour dès que tu enregistres le fichier.
 - `/setspawn` (op) définit le spawn sans rien construire.
-- Les nouveaux joueurs et ceux sans lit apparaissent au spawn. Il est protégé sur 36 blocs (`spawn.rayon-protection`) : pas de casse, pas d'explosions, aucun mob n'y apparaît (ni monstre, ni animal, ni œuf, ni spawner) et les joueurs y sont intouchables (seul le vide tue encore). Portes, boutons, bancs et tables de craft restent utilisables.
+- Les nouveaux joueurs et ceux sans lit apparaissent au spawn. Il est protégé sur 32 blocs exactement : pas de construction ni de casse, aucun mob n'y apparaît (ni monstre, ni animal, ni œuf, ni spawner) et les joueurs y sont intouchables (seul le vide tue encore). Portes, boutons, bancs et tables de craft restent utilisables. Entre 33 et 64 blocs on peut construire, mais rien n'est cassable (ni par les joueurs ni par les explosions) jusqu'à 64 blocs.
 
 **Items spéciaux** (`/item`, op : ouvre un double coffre, clic pour prendre, Shift + clic pour un stack)
 - **Hopper de chunk** : aspire tous les objets au sol de son chunk (1 par chunk). À mettre dans une boutique.
@@ -80,7 +80,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - `/unregister <joueur>` (op) : supprime le compte d'un joueur qui a oublié son mot de passe.
 
 **Barre de droite et Tab**
-- À droite : nom du serveur, ton pseudo, tes MAD, le nombre de joueurs connectés et leurs pseudos, l'IP. En haut et en bas de la liste Tab : nom, joueurs, IP.
+- À droite : nom du serveur, ton pseudo, tes MAD, le nombre de joueurs connectés et leurs pseudos, l'IP. En haut et en bas de la liste Tab : la photo `plugins/SMPChillOut/tab.jpg` (remplace-la par la tienne, elle se met à jour toute seule), le nom, les joueurs, l'IP. Chaque joueur a sa tête et son nombre de morts (☠) dans la liste.
 - Nom et IP dans `plugins/SMPChillOut/serveur.yml` (créé à l'installation, couleurs avec `&`), mis à jour dans la seconde.
 
 **JEI**

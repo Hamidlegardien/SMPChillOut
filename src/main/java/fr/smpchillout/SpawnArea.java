@@ -58,12 +58,13 @@ import java.util.Set;
 
 /**
  * The server spawn: where new players and players without a bed appear, protected in a radius
- * (36 blocks by default) for everyone but admins. "/spawn creer" builds it (radius 32).
+ * of 32 blocks for everyone but admins, and nothing can be broken up to 64 blocks. "/spawn creer" builds it.
  */
 public final class SpawnArea implements Listener {
 
     public static final String ADMIN = "smpchillout.spawn.admin";
     public static final int BUILD_RADIUS = 32;
+    public static final int UNBREAKABLE_RADIUS = 64;
     private static final Set<Material> USABLE = Set.of(Material.CRAFTING_TABLE, Material.ENCHANTING_TABLE,
             Material.ENDER_CHEST, Material.BELL, Material.CARTOGRAPHY_TABLE, Material.STONECUTTER, Material.LOOM);
     private static final Set<Material> HARMLESS_ITEMS = Set.of(Material.BOW, Material.CROSSBOW, Material.TRIDENT,
@@ -81,8 +82,8 @@ public final class SpawnArea implements Listener {
     public SpawnArea(JavaPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "spawn.yml");
-        // The protection always covers the built spawn.
-        this.radius = Math.max(plugin.getConfig().getInt("spawn.rayon-protection", 36), BUILD_RADIUS + 4);
+        // Exactly the built spawn: non-ops build again from block 33.
+        this.radius = BUILD_RADIUS;
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
         this.spawn = load(yml, "spawn");
         this.sign = load(yml, "panneau");
@@ -120,10 +121,14 @@ public final class SpawnArea implements Listener {
     }
 
     public boolean isInside(Location location) {
+        return within(location, radius);
+    }
+
+    private boolean within(Location location, int r) {
         if (spawn == null || location.getWorld() != spawn.getWorld()) return false;
         double dx = location.getX() - spawn.getX();
         double dz = location.getZ() - spawn.getZ();
-        return dx * dx + dz * dz <= (double) radius * radius;
+        return dx * dx + dz * dz <= (double) r * r;
     }
 
     /** True if any block of this chunk is inside the protected spawn circle. */
@@ -162,9 +167,14 @@ public final class SpawnArea implements Listener {
 
     // ---------- protection ----------
 
+    /** Up to 64 blocks around the spawn nothing can be broken (placing is allowed from block 33). */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
-        if (denied(event.getPlayer(), event.getBlock().getLocation())) event.setCancelled(true);
+        Player player = event.getPlayer();
+        if (within(event.getBlock().getLocation(), UNBREAKABLE_RADIUS) && !player.hasPermission(ADMIN)) {
+            event.setCancelled(true);
+            player.sendActionBar(Component.text("Rien n'est cassable à moins de " + UNBREAKABLE_RADIUS + " blocs du spawn.", NamedTextColor.RED));
+        }
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -244,12 +254,12 @@ public final class SpawnArea implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent event) {
-        event.blockList().removeIf(block -> isInside(block.getLocation()));
+        event.blockList().removeIf(block -> within(block.getLocation(), UNBREAKABLE_RADIUS));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
-        event.blockList().removeIf(block -> isInside(block.getLocation()));
+        event.blockList().removeIf(block -> within(block.getLocation(), UNBREAKABLE_RADIUS));
     }
 
     @EventHandler(ignoreCancelled = true)

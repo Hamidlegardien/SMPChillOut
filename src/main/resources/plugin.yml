@@ -134,9 +134,6 @@ permissions:
   smpchillout.graves:
     description: Tombe à la mort.
     default: true
-  smpchillout.graves.admin:
-    description: Ouvrir les tombes des autres.
-    default: op
   smpchillout.claim:
     default: true
   smpchillout.claim.admin:

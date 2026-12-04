@@ -42,8 +42,6 @@ import java.util.UUID;
 /** On death, the dropped items and XP go into a head "grave" that only its owner can open. */
 public final class Graves implements Listener {
 
-    public static final String ADMIN = "smpchillout.graves.admin";
-
     private static final class Grave {
         UUID owner;
         String ownerName;
@@ -165,7 +163,7 @@ public final class Graves implements Listener {
     }
 
     private void open(Player player, Grave grave, Block block) {
-        if (!player.getUniqueId().equals(grave.owner) && !player.hasPermission(ADMIN)) {
+        if (!player.getUniqueId().equals(grave.owner)) { // only its owner, ops included
             player.sendActionBar(Component.text("Tombe de " + grave.ownerName, NamedTextColor.RED));
             return;
         }
