@@ -19,6 +19,7 @@ public final class SMPChillOut extends JavaPlugin {
     private ShopManager shops;
     private SitListener sit;
     private ShulkerListener shulkers;
+    private TabPack tabPack;
 
     @Override
     public void onEnable() {
@@ -38,7 +39,8 @@ public final class SMPChillOut extends JavaPlugin {
         Auth auth = new Auth(this);
         Coins coins = new Coins(this);
         CoinShop coinShop = new CoinShop(this, coins);
-        Hud hud = new Hud(this, coins, spawnArea::updateSign);
+        tabPack = new TabPack(this);
+        Hud hud = new Hud(this, coins, tabPack, spawnArea::updateSign);
 
         PluginManager pm = getServer().getPluginManager();
         pm.registerEvents(auth, this); // first: nothing happens before /login
@@ -56,6 +58,7 @@ public final class SMPChillOut extends JavaPlugin {
         pm.registerEvents(coinShop, this);
         pm.registerEvents(new Spawners(this), this);
         pm.registerEvents(hud, this);
+        pm.registerEvents(tabPack, this);
         try {
             // Built for 1.21.11 internals: on another version only this part is skipped.
             pm.registerEvents(new fr.smpchillout.jei.RecipeHandler(), this);
@@ -86,6 +89,7 @@ public final class SMPChillOut extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (tabPack != null) tabPack.stop();
         if (sit != null) sit.standAll();
         if (shulkers != null) shulkers.closeAll();
         if (shops == null) return;

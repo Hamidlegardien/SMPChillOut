@@ -80,7 +80,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - `/unregister <joueur>` (op) : supprime le compte d'un joueur qui a oublié son mot de passe.
 
 **Barre de droite et Tab**
-- À droite : nom du serveur, ton pseudo, tes MAD, le nombre de joueurs connectés et leurs pseudos, l'IP. En haut et en bas de la liste Tab : la photo `plugins/SMPChillOut/tab.jpg` (remplace-la par la tienne, elle se met à jour toute seule), le nom, les joueurs, l'IP. Chaque joueur a sa tête et son nombre de morts (☠) dans la liste.
+- À droite : nom du serveur, ton pseudo, tes MAD, le nombre de joueurs connectés et leurs pseudos, l'IP. En haut et en bas de la liste Tab : la photo `plugins/SMPChillOut/tab.jpg` (remplace-la par la tienne, elle se met à jour toute seule ; nette pour les joueurs qui acceptent le petit pack proposé à la connexion, servi par le plugin sur le port `pack-photo.port` de `config.yml`, sinon en version pixelisée), le nom, les joueurs, l'IP. Chaque joueur a sa tête et son nombre de morts (☠) dans la liste.
 - Nom et IP dans `plugins/SMPChillOut/serveur.yml` (créé à l'installation, couleurs avec `&`), mis à jour dans la seconde.
 
 **JEI**

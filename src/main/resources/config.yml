@@ -16,6 +16,15 @@ spawn:
   # Ex : spawn en Y=64 et y-min: 0 -> 64 blocs protégés sous le spawn. En dessous, on mine librement.
   y-min: 0
 
+pack-photo:
+  # La vraie photo du Tab (tab.jpg) est envoyée aux joueurs dans un petit pack de ressources.
+  # Le plugin l'héberge lui-même sur ce port (ouvre-le chez ton hébergeur, en TCP). 0 = désactivé.
+  # Le lien utilisé est http://<ip de serveur.yml>:<port>/tab.zip
+  port: 8765
+  # Si ton hébergeur ne permet pas d'ouvrir un port : héberge plugins/SMPChillOut/tab-pack.zip
+  # ailleurs (lien de téléchargement direct) et mets le lien ici.
+  url: ""
+
 homes:
   # Nombre de homes par joueur.
   max: 3

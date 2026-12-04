@@ -48,12 +48,14 @@ public final class Hud implements Listener {
     private Component ip = Component.empty();
     private static final int PICTURE_WIDTH = 32;
     private final File pictureFile;
+    private final TabPack pack;
     private long pictureLoaded = -1;
     private Component picture = Component.empty();
     private final Map<UUID, Component> listNames = new HashMap<>();
 
-    public Hud(JavaPlugin plugin, Coins coins, Runnable onReload) {
+    public Hud(JavaPlugin plugin, Coins coins, TabPack pack, Runnable onReload) {
         this.coins = coins;
+        this.pack = pack;
         this.onReload = onReload;
         this.file = new File(plugin.getDataFolder(), "serveur.yml");
         if (!file.exists()) plugin.saveResource("serveur.yml", false);
@@ -94,6 +96,7 @@ public final class Hud implements Listener {
         try {
             BufferedImage image = ImageIO.read(pictureFile);
             if (image == null) return;
+            pack.rebuild(image);
             // A block is about 2/3 as wide as a line is tall: fewer rows keep the proportions.
             int rows = Math.max(1, Math.round(PICTURE_WIDTH * image.getHeight() / (float) image.getWidth() * 2 / 3));
             Component result = Component.empty();
@@ -145,12 +148,13 @@ public final class Hud implements Listener {
         List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
         Component count = Component.text(online.size() + "/" + Bukkit.getMaxPlayers(), NamedTextColor.GREEN);
         Component header = Component.newline().append(picture).append(name).append(Component.newline());
+        Component sharpHeader = Component.newline().append(pack.photo()).append(name).append(Component.newline());
         Component footer = Component.newline().append(Component.text("Joueurs : ", NamedTextColor.GRAY)).append(count)
                 .append(Component.newline()).append(ip).append(Component.newline());
         for (Player player : online) {
             render(player, online, count);
             updateListName(player);
-            player.sendPlayerListHeaderAndFooter(header, footer);
+            player.sendPlayerListHeaderAndFooter(pack.loaded(player) ? sharpHeader : header, footer);
         }
     }
 
