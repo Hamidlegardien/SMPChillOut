@@ -11,6 +11,11 @@ claims:
   objet: DIAMOND
   prix: [2, 4, 6, 8, 12, 16, 24, 32, 48, 64]
 
+spawn:
+  # Le spawn est protégé sur 32 blocs autour, du ciel jusqu'à cette hauteur Y (comprise).
+  # Ex : spawn en Y=64 et y-min: 0 -> 64 blocs protégés sous le spawn. En dessous, on mine librement.
+  y-min: 0
+
 homes:
   # Nombre de homes par joueur.
   max: 3

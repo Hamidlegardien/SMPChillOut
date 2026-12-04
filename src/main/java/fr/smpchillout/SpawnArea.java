@@ -64,8 +64,6 @@ public final class SpawnArea implements Listener {
 
     public static final String ADMIN = "smpchillout.spawn.admin";
     public static final int BUILD_RADIUS = 32;
-    /** How deep under the spawn point the protection goes. */
-    public static final int DEPTH = 64;
     private static final Set<Material> USABLE = Set.of(Material.CRAFTING_TABLE, Material.ENCHANTING_TABLE,
             Material.ENDER_CHEST, Material.BELL, Material.CARTOGRAPHY_TABLE, Material.STONECUTTER, Material.LOOM);
     private static final Set<Material> HARMLESS_ITEMS = Set.of(Material.BOW, Material.CROSSBOW, Material.TRIDENT,
@@ -77,6 +75,8 @@ public final class SpawnArea implements Listener {
     private final JavaPlugin plugin;
     private final File file;
     private final int radius;
+    /** Lowest protected Y under the spawn (config spawn.y-min). */
+    private final int minY;
     private Location spawn;
     private Location sign;
 
@@ -85,6 +85,7 @@ public final class SpawnArea implements Listener {
         this.file = new File(plugin.getDataFolder(), "spawn.yml");
         // Exactly the built spawn: non-ops build again from block 33.
         this.radius = BUILD_RADIUS;
+        this.minY = plugin.getConfig().getInt("spawn.y-min", 0);
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
         this.spawn = load(yml, "spawn");
         this.sign = load(yml, "panneau");
@@ -121,9 +122,9 @@ public final class SpawnArea implements Listener {
         }
     }
 
-    /** The protected spawn: 32 blocks around, from 64 blocks under the spawn point up to the sky. */
+    /** The protected spawn: 32 blocks around, from Y = spawn.y-min up to the sky. */
     public boolean isInside(Location location) {
-        if (spawn == null || location.getWorld() != spawn.getWorld() || location.getY() < spawn.getY() - DEPTH) return false;
+        if (spawn == null || location.getWorld() != spawn.getWorld() || location.getBlockY() < minY) return false;
         double dx = location.getX() - spawn.getX();
         double dz = location.getZ() - spawn.getZ();
         return dx * dx + dz * dz <= (double) radius * radius;
