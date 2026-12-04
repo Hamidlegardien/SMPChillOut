@@ -36,8 +36,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class TabPack implements Listener {
 
-    /** Built-in link: the pack in the plugin's GitHub repository. pack-photo.url in config.yml replaces it. */
-    public static final String DEFAULT_URL = "https://raw.githubusercontent.com/Hamidlegardien/SMPChillOut/main/pack/tab-pack.zip";
+    /** Built-in link: the pack/ folder of the repository, deployed on Vercel. pack-photo.url in config.yml replaces it. */
+    public static final String DEFAULT_URL = "https://smpchillout-pack.vercel.app/tab-pack.zip";
     private static final UUID PACK_ID = UUID.nameUUIDFromBytes("smpchillout-tab".getBytes(StandardCharsets.UTF_8));
     private static final Key FONT = Key.key("smpchillout", "tab");
     private static final int LINE_HEIGHT = 9;
