@@ -58,13 +58,14 @@ import java.util.Set;
 
 /**
  * The server spawn: where new players and players without a bed appear, protected in a radius
- * of 32 blocks for everyone but admins, and nothing can be broken up to 64 blocks. "/spawn creer" builds it.
+ * of 32 blocks and 64 blocks deep for everyone but admins. "/spawn creer" builds it.
  */
 public final class SpawnArea implements Listener {
 
     public static final String ADMIN = "smpchillout.spawn.admin";
     public static final int BUILD_RADIUS = 32;
-    public static final int UNBREAKABLE_RADIUS = 64;
+    /** How deep under the spawn point the protection goes. */
+    public static final int DEPTH = 64;
     private static final Set<Material> USABLE = Set.of(Material.CRAFTING_TABLE, Material.ENCHANTING_TABLE,
             Material.ENDER_CHEST, Material.BELL, Material.CARTOGRAPHY_TABLE, Material.STONECUTTER, Material.LOOM);
     private static final Set<Material> HARMLESS_ITEMS = Set.of(Material.BOW, Material.CROSSBOW, Material.TRIDENT,
@@ -120,15 +121,12 @@ public final class SpawnArea implements Listener {
         }
     }
 
+    /** The protected spawn: 32 blocks around, from 64 blocks under the spawn point up to the sky. */
     public boolean isInside(Location location) {
-        return within(location, radius);
-    }
-
-    private boolean within(Location location, int r) {
-        if (spawn == null || location.getWorld() != spawn.getWorld()) return false;
+        if (spawn == null || location.getWorld() != spawn.getWorld() || location.getY() < spawn.getY() - DEPTH) return false;
         double dx = location.getX() - spawn.getX();
         double dz = location.getZ() - spawn.getZ();
-        return dx * dx + dz * dz <= (double) r * r;
+        return dx * dx + dz * dz <= (double) radius * radius;
     }
 
     /** True if any block of this chunk is inside the protected spawn circle. */
@@ -167,14 +165,9 @@ public final class SpawnArea implements Listener {
 
     // ---------- protection ----------
 
-    /** Up to 64 blocks around the spawn nothing can be broken (placing is allowed from block 33). */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
-        Player player = event.getPlayer();
-        if (within(event.getBlock().getLocation(), UNBREAKABLE_RADIUS) && !player.hasPermission(ADMIN)) {
-            event.setCancelled(true);
-            player.sendActionBar(Component.text("Rien n'est cassable à moins de " + UNBREAKABLE_RADIUS + " blocs du spawn.", NamedTextColor.RED));
-        }
+        if (denied(event.getPlayer(), event.getBlock().getLocation())) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -254,12 +247,12 @@ public final class SpawnArea implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent event) {
-        event.blockList().removeIf(block -> within(block.getLocation(), UNBREAKABLE_RADIUS));
+        event.blockList().removeIf(block -> isInside(block.getLocation()));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
-        event.blockList().removeIf(block -> within(block.getLocation(), UNBREAKABLE_RADIUS));
+        event.blockList().removeIf(block -> isInside(block.getLocation()));
     }
 
     @EventHandler(ignoreCancelled = true)
