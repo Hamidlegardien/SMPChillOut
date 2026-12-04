@@ -211,13 +211,17 @@ public final class SpawnArea implements Listener {
         }
     }
 
-    /** No PvP at spawn, and players cannot hurt animals, item frames... there. */
+    /** No PvP at spawn (attacker or victim inside), and players cannot hurt animals, item frames... there. PvP stays on everywhere else. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent event) {
         Player attacker = playerOf(event.getDamager());
         Entity victim = event.getEntity();
-        if (attacker == null || victim instanceof Enemy || !isInside(victim.getLocation())) return;
-        if (victim instanceof Player || !attacker.hasPermission(ADMIN)) event.setCancelled(true);
+        if (attacker == null || victim instanceof Enemy) return;
+        if (victim instanceof Player && (isInside(victim.getLocation()) || isInside(attacker.getLocation()))) {
+            event.setCancelled(true);
+        } else if (!(victim instanceof Player) && isInside(victim.getLocation()) && !attacker.hasPermission(ADMIN)) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
