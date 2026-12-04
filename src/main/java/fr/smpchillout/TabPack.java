@@ -171,7 +171,8 @@ public final class TabPack implements Listener {
     public void onStatus(PlayerResourcePackStatusEvent event) {
         if (!PACK_ID.equals(event.getID())) return;
         if (event.getStatus() == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) loaded.add(event.getPlayer().getUniqueId());
-        else if (!event.getStatus().isIntermediate()) loaded.remove(event.getPlayer().getUniqueId());
+        else if (event.getStatus() != PlayerResourcePackStatusEvent.Status.ACCEPTED
+                && event.getStatus() != PlayerResourcePackStatusEvent.Status.DOWNLOADED) loaded.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler
