@@ -89,7 +89,6 @@ public final class SMPChillOut extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (tabPack != null) tabPack.stop();
         if (sit != null) sit.standAll();
         if (shulkers != null) shulkers.closeAll();
         if (shops == null) return;
