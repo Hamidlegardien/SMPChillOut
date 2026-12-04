@@ -17,13 +17,13 @@ spawn:
   y-min: 0
 
 pack-photo:
-  # La vraie photo du Tab (tab.jpg) est envoyée aux joueurs dans un petit pack de ressources.
-  # Le plugin l'héberge lui-même sur ce port (ouvre-le chez ton hébergeur, en TCP). 0 = désactivé.
-  # Le lien utilisé est http://<ip de serveur.yml>:<port>/tab.zip
+  # La vraie photo du Tab est envoyée aux joueurs dans un petit pack de ressources, téléchargé depuis ce lien.
+  # Par défaut : le pack de la dernière version du plugin sur GitHub (photo d'origine).
+  # Pour ta propre photo : héberge plugins/SMPChillOut/tab-pack.zip (refait à chaque changement de tab.jpg)
+  # avec un lien de téléchargement direct, et mets ce lien ici. Puis redémarre.
+  url: "https://github.com/Hamidlegardien/SMPChillOut/releases/latest/download/tab-pack.zip"
+  # Si url est vide : le plugin héberge lui-même le pack sur ce port (à ouvrir chez ton hébergeur, en TCP).
   port: 8765
-  # Si ton hébergeur ne permet pas d'ouvrir un port : héberge plugins/SMPChillOut/tab-pack.zip
-  # ailleurs (lien de téléchargement direct) et mets le lien ici.
-  url: ""
 
 homes:
   # Nombre de homes par joueur.

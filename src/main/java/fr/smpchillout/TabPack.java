@@ -16,49 +16,53 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import javax.imageio.ImageIO;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 /**
- * The real Tab photo: tab.jpg is put in a small resource pack (one big font glyph), served by a tiny
- * web server of the plugin and offered to players when they join. Players who refuse it keep the pixel version.
+ * The real Tab photo: tab.jpg is put in a small resource pack (one big font glyph) offered to players when
+ * they join. The pack is served by a tiny web server of the plugin, or hosted elsewhere (pack-photo.url).
+ * Players who refuse it keep the pixel version.
  */
 public final class TabPack implements Listener {
 
     private static final UUID PACK_ID = UUID.nameUUIDFromBytes("smpchillout-tab".getBytes(StandardCharsets.UTF_8));
     private static final Key FONT = Key.key("smpchillout", "tab");
-    private static final int MAX_SIZE = 256; // a font glyph cannot be bigger than 256x256
-    private static final int GLYPH_HEIGHT = 96; // on screen, in GUI pixels
     private static final int LINE_HEIGHT = 9;
 
     private final JavaPlugin plugin;
     private final File zipFile;
+    private final String customUrl;
     private final Set<UUID> loaded = ConcurrentHashMap.newKeySet();
     private volatile byte[] zip;
-    private String hash;
+    private volatile String hash;
     private HttpServer server;
 
     public TabPack(JavaPlugin plugin) {
         this.plugin = plugin;
         this.zipFile = new File(plugin.getDataFolder(), "tab-pack.zip");
+        String url = plugin.getConfig().getString("pack-photo.url", "");
+        this.customUrl = url == null ? "" : url.trim();
+        if (!customUrl.isEmpty()) {
+            fetchHostedHash();
+            return;
+        }
         int port = plugin.getConfig().getInt("pack-photo.port", 8765);
         if (port <= 0) return;
         try {
@@ -80,8 +84,30 @@ public final class TabPack implements Listener {
         } catch (IOException e) {
             server = null;
             plugin.getLogger().warning("Pack de la photo du Tab : port " + port + " indisponible (" + e.getMessage()
-                    + "). Mets un autre port dans config.yml (pack-photo.port) ou héberge tab-pack.zip et mets son lien dans pack-photo.url.");
+                    + "). Héberge plugins/SMPChillOut/tab-pack.zip ailleurs et mets son lien dans pack-photo.url de config.yml.");
         }
+    }
+
+    /** Hosted pack: download it once (off the main thread) to get the hash players' games check. */
+    private void fetchHostedHash() {
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            try {
+                HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
+                        .connectTimeout(Duration.ofSeconds(15)).build();
+                HttpResponse<byte[]> response = client.send(HttpRequest.newBuilder(URI.create(customUrl))
+                        .timeout(Duration.ofSeconds(30)).build(), HttpResponse.BodyHandlers.ofByteArray());
+                if (response.statusCode() != 200) throw new IOException("réponse HTTP " + response.statusCode());
+                hash = sha1(response.body());
+                plugin.getLogger().info("Pack de la photo du Tab prêt : " + customUrl);
+                Bukkit.getScheduler().runTask(plugin, () -> Bukkit.getOnlinePlayers().forEach(this::offer));
+            } catch (Exception e) {
+                plugin.getLogger().warning("Pack de la photo du Tab : impossible de télécharger " + customUrl + " (" + e.getMessage() + ").");
+            }
+        });
+    }
+
+    private static String sha1(byte[] data) throws NoSuchAlgorithmException {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(data));
     }
 
     public void stop() {
@@ -95,37 +121,21 @@ public final class TabPack implements Listener {
 
     /** The photo glyph, followed by empty lines that keep room for it under the text line. */
     public Component photo() {
-        Component result = Component.text("\uE000").font(FONT).color(NamedTextColor.WHITE);
-        for (int i = 0; i < (GLYPH_HEIGHT + LINE_HEIGHT - 1) / LINE_HEIGHT; i++) result = result.append(Component.newline()).append(Component.space());
+        Component result = Component.text("").font(FONT).color(NamedTextColor.WHITE);
+        for (int i = 0; i < (TabPackZip.GLYPH_HEIGHT + LINE_HEIGHT - 1) / LINE_HEIGHT; i++) {
+            result = result.append(Component.newline()).append(Component.space());
+        }
         return result.append(Component.newline());
     }
 
-    /** Rebuilds the pack from the image and offers it again to everyone online. */
+    /** Rebuilds plugins/SMPChillOut/tab-pack.zip from the image; with the built-in server, offers it again to everyone online. */
     public void rebuild(BufferedImage image) {
         try {
-            float scale = Math.min(1f, MAX_SIZE / (float) Math.max(image.getWidth(), image.getHeight()));
-            int width = Math.max(1, Math.round(image.getWidth() * scale));
-            int height = Math.max(1, Math.round(image.getHeight() * scale));
-            BufferedImage small = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g = small.createGraphics();
-            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-            g.drawImage(image, 0, 0, width, height, null);
-            g.dispose();
-            ByteArrayOutputStream png = new ByteArrayOutputStream();
-            ImageIO.write(small, "png", png);
-
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            try (ZipOutputStream out = new ZipOutputStream(bytes)) {
-                entry(out, "pack.mcmeta", "{\"pack\":{\"description\":\"SMP Chill Out : photo du Tab\",\"min_format\":69,\"max_format\":99}}");
-                entry(out, "assets/smpchillout/font/tab.json", "{\"providers\":[{\"type\":\"bitmap\",\"file\":\"smpchillout:font/tab.png\","
-                        + "\"height\":" + GLYPH_HEIGHT + ",\"ascent\":7,\"chars\":[\"\\uE000\"]}]}");
-                out.putNextEntry(new ZipEntry("assets/smpchillout/textures/font/tab.png"));
-                out.write(png.toByteArray());
-                out.closeEntry();
-            }
-            zip = bytes.toByteArray();
-            hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(zip));
-            Files.write(zipFile.toPath(), zip);
+            byte[] built = TabPackZip.build(image);
+            Files.write(zipFile.toPath(), built);
+            if (!customUrl.isEmpty()) return; // the hosted copy is what players get
+            zip = built;
+            hash = sha1(built);
         } catch (IOException | NoSuchAlgorithmException e) {
             plugin.getLogger().warning("Pack de la photo du Tab impossible à créer : " + e.getMessage());
             return;
@@ -134,17 +144,10 @@ public final class TabPack implements Listener {
         Bukkit.getOnlinePlayers().forEach(this::offer);
     }
 
-    private static void entry(ZipOutputStream out, String name, String text) throws IOException {
-        out.putNextEntry(new ZipEntry(name));
-        out.write(text.getBytes(StandardCharsets.UTF_8));
-        out.closeEntry();
-    }
-
     /** pack-photo.url, or http://<ip of serveur.yml>:<port>/tab.zip with the built-in server. */
     private URI url() {
-        String custom = plugin.getConfig().getString("pack-photo.url", "");
-        if (custom != null && !custom.isBlank()) return URI.create(custom.trim());
-        if (server == null) return null;
+        if (!customUrl.isEmpty()) return URI.create(customUrl);
+        if (server == null || zip == null) return null;
         String host = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "serveur.yml")).getString("ip", "");
         host = host.replaceAll("&.", "").trim().replaceFirst(":\\d+$", "");
         if (host.isEmpty()) return null;
@@ -153,7 +156,7 @@ public final class TabPack implements Listener {
 
     private void offer(Player player) {
         URI uri = url();
-        if (zip == null || uri == null) return;
+        if (uri == null || hash == null) return;
         player.sendResourcePacks(ResourcePackRequest.resourcePackRequest()
                 .packs(ResourcePackInfo.resourcePackInfo(PACK_ID, uri, hash))
                 .required(false)

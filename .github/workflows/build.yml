@@ -23,12 +23,16 @@ jobs:
         with:
           gradle-version: '9.2.1'
       - run: gradle build --no-daemon
+      - name: Build the Tab photo pack
+        run: java src/main/java/fr/smpchillout/TabPackZip.java src/main/resources/tab.jpg build/libs/tab-pack.zip
       - uses: actions/upload-artifact@v4
         with:
           name: SMPChillOut
-          path: build/libs/SMPChillOut-*.jar
-      - name: Attach jar to GitHub release
+          path: |
+            build/libs/SMPChillOut-*.jar
+            build/libs/tab-pack.zip
+      - name: Attach jar and photo pack to GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
-        run: gh release create "$GITHUB_REF_NAME" build/libs/SMPChillOut-*.jar --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" build/libs/SMPChillOut-*.jar build/libs/tab-pack.zip --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
