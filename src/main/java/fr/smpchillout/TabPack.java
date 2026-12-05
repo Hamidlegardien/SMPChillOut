@@ -115,9 +115,22 @@ public final class TabPack implements Listener {
     @EventHandler
     public void onStatus(PlayerResourcePackStatusEvent event) {
         if (!PACK_ID.equals(event.getID())) return;
-        if (event.getStatus() == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) loaded.add(event.getPlayer().getUniqueId());
-        else if (event.getStatus() != PlayerResourcePackStatusEvent.Status.ACCEPTED
-                && event.getStatus() != PlayerResourcePackStatusEvent.Status.DOWNLOADED) loaded.remove(event.getPlayer().getUniqueId());
+        Player player = event.getPlayer();
+        PlayerResourcePackStatusEvent.Status status = event.getStatus();
+        plugin.getLogger().info("Pack de la photo du Tab : " + player.getName() + " -> " + status);
+        switch (status) {
+            case SUCCESSFULLY_LOADED -> loaded.add(player.getUniqueId());
+            case ACCEPTED, DOWNLOADED -> { }
+            case DECLINED -> {
+                loaded.remove(player.getUniqueId());
+                player.sendMessage(Component.text("Pour voir la photo du serveur dans le Tab : Multijoueur > sélectionne le serveur > "
+                        + "Modifier > Packs de ressources du serveur : Activé, puis reconnecte-toi.", NamedTextColor.GOLD));
+            }
+            default -> {
+                loaded.remove(player.getUniqueId());
+                player.sendMessage(Component.text("Le pack de la photo du Tab n'a pas pu se charger (" + status + ").", NamedTextColor.RED));
+            }
+        }
     }
 
     @EventHandler
