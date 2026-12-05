@@ -40,7 +40,7 @@ import java.util.Set;
 /** /shop: sell farming and resource items for MAD, see the prices, buy blocks, enchanted books and spawners. Prices in prix.yml. */
 public final class CoinShop implements Listener {
 
-    private enum Kind { MAIN, SELL, PRICES, SPAWNERS, BLOCKS, BOOKS }
+    private enum Kind { MAIN, SELL, PRICES, SPAWNERS, BLOCKS, BOOKS, MINERALS }
 
     /** Blocks that cannot be bought: admin blocks, unobtainable ones, or sold elsewhere (spawners). */
     private static final Set<String> NOT_FOR_SALE = Set.of("BEDROCK", "BARRIER", "LIGHT", "STRUCTURE_BLOCK", "STRUCTURE_VOID",
@@ -51,7 +51,18 @@ public final class CoinShop implements Listener {
         return m.isBlock() && m.isItem() && !m.isAir() && !name.startsWith("LEGACY_") && !NOT_FOR_SALE.contains(name)
                 && !name.contains("COMMAND_BLOCK") && !name.startsWith("INFESTED_");
     }).toList();
-    private static final int PRICES_VERSION = 2; // 2: lower spawner prices
+    private static final List<Material> MINERALS = List.of(
+            Material.COAL, Material.COAL_ORE, Material.DEEPSLATE_COAL_ORE, Material.COAL_BLOCK,
+            Material.RAW_COPPER, Material.COPPER_INGOT, Material.COPPER_ORE, Material.DEEPSLATE_COPPER_ORE, Material.RAW_COPPER_BLOCK, Material.COPPER_BLOCK,
+            Material.RAW_IRON, Material.IRON_INGOT, Material.IRON_ORE, Material.DEEPSLATE_IRON_ORE, Material.RAW_IRON_BLOCK, Material.IRON_BLOCK,
+            Material.RAW_GOLD, Material.GOLD_INGOT, Material.GOLD_ORE, Material.DEEPSLATE_GOLD_ORE, Material.NETHER_GOLD_ORE, Material.RAW_GOLD_BLOCK, Material.GOLD_BLOCK,
+            Material.REDSTONE, Material.REDSTONE_ORE, Material.DEEPSLATE_REDSTONE_ORE, Material.REDSTONE_BLOCK,
+            Material.LAPIS_LAZULI, Material.LAPIS_ORE, Material.DEEPSLATE_LAPIS_ORE, Material.LAPIS_BLOCK,
+            Material.QUARTZ, Material.NETHER_QUARTZ_ORE, Material.QUARTZ_BLOCK, Material.AMETHYST_SHARD, Material.AMETHYST_BLOCK,
+            Material.EMERALD, Material.EMERALD_ORE, Material.DEEPSLATE_EMERALD_ORE, Material.EMERALD_BLOCK,
+            Material.DIAMOND, Material.DIAMOND_ORE, Material.DEEPSLATE_DIAMOND_ORE, Material.DIAMOND_BLOCK,
+            Material.ANCIENT_DEBRIS, Material.NETHERITE_SCRAP, Material.NETHERITE_INGOT, Material.NETHERITE_BLOCK);
+    private static final int PRICES_VERSION = 3; // 2: lower spawner prices, 3: spawners halved, rare ores +50%
 
     private static final int DEPOSIT = 45; // slots 0-44 of the sell menu take the items to sell
     private static final int BACK = 49, PREVIOUS = 45, NEXT = 53;
@@ -117,6 +128,8 @@ public final class CoinShop implements Listener {
         }
         if (prices.getInt("version", 1) < PRICES_VERSION) {
             prices.set("spawners", defaults.getConfigurationSection("spawners"));
+            ConfigurationSection buy = defaults.getConfigurationSection("achat");
+            if (buy != null) for (String key : buy.getKeys(false)) prices.set("achat." + key, buy.get(key)); // new ore prices
             prices.set("version", PRICES_VERSION);
         }
         prices.setDefaults(defaults);
@@ -159,6 +172,7 @@ public final class CoinShop implements Listener {
                 "Dépose tes récoltes et ressources", "et gagne des MAD."));
         menu.inventory.setItem(11, Items.icon(Material.BOOK, "Prix", NamedTextColor.YELLOW, "Ce que rapporte chaque objet."));
         menu.inventory.setItem(13, Items.icon(Material.GRASS_BLOCK, "Blocs", NamedTextColor.AQUA, "Achète tous les blocs du jeu."));
+        menu.inventory.setItem(14, Items.icon(Material.DIAMOND, "Minerais", NamedTextColor.AQUA, "Charbon, fer, or, diamant, netherite..."));
         menu.inventory.setItem(15, Items.icon(Material.ENCHANTED_BOOK, "Livres enchantés", NamedTextColor.LIGHT_PURPLE,
                 "Tous les enchantements, niveau max."));
         menu.inventory.setItem(16, Items.icon(Material.SPAWNER, "Spawners", NamedTextColor.LIGHT_PURPLE, "Achète des spawners avec tes MAD."));
@@ -204,10 +218,15 @@ public final class CoinShop implements Listener {
         show(player, menu);
     }
 
-    private void openBlocks(Player player, int page) {
-        Menu menu = new Menu(Kind.BLOCKS, page, 54, "Blocs (page " + (page + 1) + "/" + ((BLOCKS.size() - 1) / DEPOSIT + 1) + ")");
-        for (int i = 0; i < DEPOSIT && page * DEPOSIT + i < BLOCKS.size(); i++) {
-            Material material = BLOCKS.get(page * DEPOSIT + i);
+    private static List<Material> buyList(Kind kind) {
+        return kind == Kind.MINERALS ? MINERALS : BLOCKS;
+    }
+
+    private void openBlocks(Player player, Kind kind, int page) {
+        List<Material> list = buyList(kind);
+        Menu menu = new Menu(kind, page, 54, (kind == Kind.MINERALS ? "Minerais" : "Blocs") + " (page " + (page + 1) + "/" + ((list.size() - 1) / DEPOSIT + 1) + ")");
+        for (int i = 0; i < DEPOSIT && page * DEPOSIT + i < list.size(); i++) {
+            Material material = list.get(page * DEPOSIT + i);
             long price = blockPrice(menu, material);
             ItemStack icon = new ItemStack(material);
             icon.editMeta(meta -> meta.lore(List.of(
@@ -215,7 +234,7 @@ public final class CoinShop implements Listener {
                     Items.text("Clic : x1   Shift-clic : x" + material.getMaxStackSize(), NamedTextColor.GRAY))));
             menu.inventory.setItem(i, icon);
         }
-        navigation(menu, BLOCKS.size());
+        navigation(menu, list.size());
         show(player, menu);
     }
 
@@ -329,24 +348,25 @@ public final class CoinShop implements Listener {
             case MAIN -> {
                 if (slot == 10) openSell(player);
                 else if (slot == 11) openPrices(player, 0);
-                else if (slot == 13) openBlocks(player, 0);
+                else if (slot == 13) openBlocks(player, Kind.BLOCKS, 0);
+                else if (slot == 14) openBlocks(player, Kind.MINERALS, 0);
                 else if (slot == 15) openBooks(player, 0);
                 else if (slot == 16) openSpawners(player, 0);
             }
-            case PRICES, SPAWNERS, BLOCKS, BOOKS -> {
+            case PRICES, SPAWNERS, BLOCKS, BOOKS, MINERALS -> {
                 int delta = slot == PREVIOUS ? -1 : slot == NEXT ? 1 : 0;
                 if (slot == BACK) open(player);
                 else if (delta != 0 && event.getCurrentItem() != null && event.getCurrentItem().getType() == Material.PAPER) {
                     switch (menu.kind) {
                         case PRICES -> openPrices(player, menu.page + delta);
                         case SPAWNERS -> openSpawners(player, menu.page + delta);
-                        case BLOCKS -> openBlocks(player, menu.page + delta);
+                        case BLOCKS, MINERALS -> openBlocks(player, menu.kind, menu.page + delta);
                         default -> openBooks(player, menu.page + delta);
                     }
                 } else if (slot < DEPOSIT) {
                     switch (menu.kind) {
                         case SPAWNERS -> buySpawner(player, menu, event);
-                        case BLOCKS -> buyBlock(player, menu, event);
+                        case BLOCKS, MINERALS -> buyBlock(player, menu, event);
                         case BOOKS -> buyBook(player, menu, event);
                         default -> {
                         }
@@ -382,8 +402,9 @@ public final class CoinShop implements Listener {
 
     private void buyBlock(Player player, Menu menu, InventoryClickEvent event) {
         int index = menu.page * DEPOSIT + event.getSlot();
-        if (index >= BLOCKS.size()) return;
-        Material material = BLOCKS.get(index);
+        List<Material> list = buyList(menu.kind);
+        if (index >= list.size()) return;
+        Material material = list.get(index);
         int amount = event.isShiftClick() ? material.getMaxStackSize() : 1;
         long price = blockPrice(menu, material) * amount;
         if (!pay(player, price)) return;

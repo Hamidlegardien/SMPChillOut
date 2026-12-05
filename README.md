@@ -66,7 +66,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 **Économie (MAD)**
 - `/coins` : ton solde. `/coins <joueur>` : le solde d'un joueur. `/coins payer <joueur> <montant>` : payer quelqu'un.
 - `/coins donner|retirer <joueur> <montant>` (op).
-- `/shop` : **Vendre** (dépose tes récoltes, butins de monstres, bois et minerais puis clique sur l'émeraude ; ce qui ne se vend pas t'est rendu), **Prix** (ce que rapporte chaque objet), **Blocs** (tous les blocs du jeu ; clic x1, Shift + clic x64), **Livres enchantés** (tous les enchantements au niveau max, Shift + clic), **Spawners** (cochon, zombie, blaze, enderman, golem de fer... de 100 000 à 1 000 000 MAD, Shift + clic pour acheter). Tous les prix sont dans `prix.yml`.
+- `/shop` : **Vendre** (dépose tes récoltes, butins de monstres, bois et minerais puis clique sur l'émeraude ; ce qui ne se vend pas t'est rendu), **Prix** (ce que rapporte chaque objet), **Blocs** (tous les blocs du jeu ; clic x1, Shift + clic x64), **Minerais** (charbon, fer, or, diamant, netherite... en minerai, lingot et bloc), **Livres enchantés** (tous les enchantements au niveau max, Shift + clic), **Spawners** (cochon, zombie, blaze, enderman, golem de fer... de 50 000 à 500 000 MAD, Shift + clic pour acheter). Tous les prix sont dans `prix.yml`.
 - `/daily` : MAD une fois par jour (`daily.montant` dans config.yml).
 - `/quetes` : 3 quêtes du jour (miner, tuer, pêcher...), payées en MAD dès qu'elles sont finies. Liste dans config.yml.
 - `/trade <joueur>` : échange d'objets, de MAD et de niveaux d'XP. L'autre accepte en cliquant [Accepter] ; chacun clique sur ses objets pour les mettre, règle ses MAD et son XP, puis « Prêt ». Tout changement enlève les « Prêt ». Fermer le menu ou partir annule et rend tout.

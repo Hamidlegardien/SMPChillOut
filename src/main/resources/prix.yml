@@ -79,21 +79,21 @@ vente:
 
 # Prix d'achat d'un spawner, par mob (https://jd.papermc.io/paper/org/bukkit/entity/EntityType.html).
 spawners:
-  PIG: 100000
-  COW: 100000
-  SHEEP: 100000
-  CHICKEN: 100000
-  ZOMBIE: 175000
-  SKELETON: 200000
-  SPIDER: 200000
-  CAVE_SPIDER: 200000
-  CREEPER: 275000
-  SLIME: 350000
-  MAGMA_CUBE: 350000
-  WITCH: 400000
-  BLAZE: 500000
-  ENDERMAN: 700000
-  IRON_GOLEM: 1000000
+  PIG: 50000
+  COW: 50000
+  SHEEP: 50000
+  CHICKEN: 50000
+  ZOMBIE: 87500
+  SKELETON: 100000
+  SPIDER: 100000
+  CAVE_SPIDER: 100000
+  CREEPER: 137500
+  SLIME: 175000
+  MAGMA_CUBE: 175000
+  WITCH: 200000
+  BLAZE: 250000
+  ENDERMAN: 350000
+  IRON_GOLEM: 500000
 
 # --- Achat de blocs (/shop > Blocs) ---
 # Prix d'un bloc sans prix ci-dessous : achat-defaut, ou son prix de vente x achat-multiplicateur s'il est plus cher.
@@ -115,10 +115,10 @@ achat:
   LAPIS_ORE: 300
   DEEPSLATE_LAPIS_ORE: 300
   NETHER_QUARTZ_ORE: 40
-  EMERALD_ORE: 500
-  DEEPSLATE_EMERALD_ORE: 500
-  DIAMOND_ORE: 1000
-  DEEPSLATE_DIAMOND_ORE: 1000
+  EMERALD_ORE: 750
+  DEEPSLATE_EMERALD_ORE: 750
+  DIAMOND_ORE: 1500
+  DEEPSLATE_DIAMOND_ORE: 1500
   RAW_COPPER_BLOCK: 60
   RAW_IRON_BLOCK: 250
   RAW_GOLD_BLOCK: 300
@@ -126,7 +126,15 @@ achat:
   QUARTZ_BLOCK: 40
   AMETHYST_BLOCK: 50
   SLIME_BLOCK: 100
-  NETHERITE_BLOCK: 40000
+  NETHERITE_BLOCK: 60000
+  # Minerais rares : +50 % (prix d'achat = vente x 2, puis +50 %).
+  EMERALD: 150
+  EMERALD_BLOCK: 1350
+  DIAMOND: 300
+  DIAMOND_BLOCK: 2700
+  ANCIENT_DEBRIS: 1350
+  NETHERITE_SCRAP: 1200
+  NETHERITE_INGOT: 6000
   ANVIL: 500
   ENCHANTING_TABLE: 500
   SHULKER_BOX: 1000
@@ -146,4 +154,4 @@ livres:
   mending: 25000
 
 # Ne pas toucher : sert à mettre à jour ce fichier.
-version: 2
+version: 3
