@@ -7,6 +7,7 @@ import fr.smpchillout.eco.CoinShop;
 import fr.smpchillout.eco.Coins;
 import fr.smpchillout.eco.Orders;
 import fr.smpchillout.eco.Quests;
+import fr.smpchillout.eco.Trades;
 import fr.smpchillout.eco.Spawners;
 import fr.smpchillout.shop.ShopCommand;
 import fr.smpchillout.shop.ShopListener;
@@ -43,6 +44,7 @@ public final class SMPChillOut extends JavaPlugin {
         CoinShop coinShop = new CoinShop(this, coins);
         Quests quests = new Quests(this, coins);
         Orders orders = new Orders(this, coins);
+        Trades trades = new Trades(this, coins);
         tabPack = new TabPack(this);
         Hud hud = new Hud(this, coins, tabPack, spawnArea::updateSign);
 
@@ -62,6 +64,7 @@ public final class SMPChillOut extends JavaPlugin {
         pm.registerEvents(coinShop, this);
         pm.registerEvents(quests, this);
         pm.registerEvents(orders, this);
+        pm.registerEvents(trades, this);
         pm.registerEvents(new Spawners(this), this);
         pm.registerEvents(hud, this);
         pm.registerEvents(tabPack, this);
@@ -85,6 +88,7 @@ public final class SMPChillOut extends JavaPlugin {
         getCommand("daily").setExecutor(quests);
         getCommand("quetes").setExecutor(quests);
         getCommand("orders").setExecutor(orders);
+        getCommand("trade").setExecutor(trades);
         for (String name : List.of("register", "login", "unregister")) getCommand(name).setExecutor(auth);
         LockCommand lockCommand = new LockCommand(locks);
         for (String name : List.of("lock", "unlock", "trust", "untrust")) getCommand(name).setExecutor(lockCommand);

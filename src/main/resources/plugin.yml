@@ -25,6 +25,11 @@ commands:
     aliases: [order, ordres]
     usage: /orders [mes | creer <objet> <quantité> <prix par objet>]
     permission: smpchillout.orders
+  trade:
+    description: Échanger objets, MAD et XP avec un joueur.
+    aliases: [echange]
+    usage: /trade <joueur>
+    permission: smpchillout.trade
   register:
     description: Créer ton compte.
     aliases: [reg]
@@ -140,6 +145,8 @@ permissions:
   smpchillout.quetes:
     default: true
   smpchillout.orders:
+    default: true
+  smpchillout.trade:
     default: true
   smpchillout.shulker:
     description: Ouvrir une shulker en main (clic droit dans le vide).

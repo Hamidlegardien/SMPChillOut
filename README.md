@@ -69,6 +69,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - `/shop` : **Vendre** (dépose tes récoltes, butins de monstres, bois et minerais puis clique sur l'émeraude ; ce qui ne se vend pas t'est rendu), **Prix** (ce que rapporte chaque objet), **Blocs** (tous les blocs du jeu ; clic x1, Shift + clic x64), **Livres enchantés** (tous les enchantements au niveau max, Shift + clic), **Spawners** (cochon, zombie, blaze, enderman, golem de fer... de 100 000 à 1 000 000 MAD, Shift + clic pour acheter). Tous les prix sont dans `prix.yml`.
 - `/daily` : MAD une fois par jour (`daily.montant` dans config.yml).
 - `/quetes` : 3 quêtes du jour (miner, tuer, pêcher...), payées en MAD dès qu'elles sont finies. Liste dans config.yml.
+- `/trade <joueur>` : échange d'objets, de MAD et de niveaux d'XP. L'autre accepte en cliquant [Accepter] ; chacun clique sur ses objets pour les mettre, règle ses MAD et son XP, puis « Prêt ». Tout changement enlève les « Prêt ». Fermer le menu ou partir annule et rend tout.
 - `/orders` : ordres d'achat. `/orders creer <objet> <quantité> <prix par objet>` retire la somme tout de suite ; n'importe qui livre depuis `/orders` et est payé aussitôt ; l'acheteur récupère ses objets (ou annule et est remboursé) dans `/orders mes`.
 - Tous les prix se modifient dans `plugins/SMPChillOut/prix.yml`, pris en compte à la prochaine ouverture du shop.
 
