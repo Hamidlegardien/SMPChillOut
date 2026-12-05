@@ -4,7 +4,6 @@ import fr.smpchillout.eco.Coins;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
@@ -46,11 +45,9 @@ public final class Hud implements Listener {
     private long loaded = -1;
     private Component name = Component.empty();
     private Component ip = Component.empty();
-    private static final int PICTURE_WIDTH = 32;
     private final File pictureFile;
     private final TabPack pack;
     private long pictureLoaded = -1;
-    private Component picture = Component.empty();
     private final Map<UUID, Component> listNames = new HashMap<>();
 
     public Hud(JavaPlugin plugin, Coins coins, TabPack pack, Runnable onReload) {
@@ -87,47 +84,17 @@ public final class Hud implements Listener {
         onReload.run();
     }
 
-    /** tab.jpg (plugin folder) drawn with colored blocks, one block per pixel, at the top of the Tab list. */
+    /** tab.jpg changed: rebuild plugins/SMPChillOut/tab-pack.zip (the photo itself comes from the pack). */
     private void reloadPictureIfChanged() {
         long modified = pictureFile.lastModified();
         if (modified == pictureLoaded) return;
         pictureLoaded = modified;
-        picture = Component.empty();
         try {
             BufferedImage image = ImageIO.read(pictureFile);
-            if (image == null) return;
-            pack.rebuild(image);
-            // A block is about 2/3 as wide as a line is tall: fewer rows keep the proportions.
-            int rows = Math.max(1, Math.round(PICTURE_WIDTH * image.getHeight() / (float) image.getWidth() * 2 / 3));
-            Component result = Component.empty();
-            for (int row = 0; row < rows; row++) {
-                Component line = Component.empty();
-                for (int col = 0; col < PICTURE_WIDTH; col++) {
-                    line = line.append(Component.text("█", TextColor.color(average(image,
-                            col * image.getWidth() / PICTURE_WIDTH, row * image.getHeight() / rows,
-                            (col + 1) * image.getWidth() / PICTURE_WIDTH, (row + 1) * image.getHeight() / rows))));
-                }
-                result = result.append(line).append(Component.newline());
-            }
-            picture = result.compact();
+            if (image != null) pack.rebuild(image);
         } catch (IOException e) {
             Bukkit.getLogger().warning("[SMPChillOut] tab.jpg illisible : " + e.getMessage());
         }
-    }
-
-    /** Average color of a rectangle of the image. */
-    private static int average(BufferedImage image, int x0, int y0, int x1, int y1) {
-        long r = 0, g = 0, b = 0, n = 0;
-        for (int y = y0; y < Math.max(y1, y0 + 1); y++) {
-            for (int x = x0; x < Math.max(x1, x0 + 1); x++) {
-                int rgb = image.getRGB(x, y);
-                r += (rgb >> 16) & 0xFF;
-                g += (rgb >> 8) & 0xFF;
-                b += rgb & 0xFF;
-                n++;
-            }
-        }
-        return (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
     }
 
     /** Tab entry: head (if the client shows none itself), name, deaths. Only sent when it changes. */
@@ -147,7 +114,8 @@ public final class Hud implements Listener {
         reloadPictureIfChanged();
         List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
         Component count = Component.text(online.size() + "/" + Bukkit.getMaxPlayers(), NamedTextColor.GREEN);
-        Component header = Component.newline().append(picture).append(name).append(Component.newline());
+        // No pack (refused or not loaded yet): no photo, just the name.
+        Component header = Component.newline().append(name).append(Component.newline());
         Component sharpHeader = Component.newline().append(pack.photo()).append(name).append(Component.newline());
         Component footer = Component.newline().append(Component.text("Joueurs : ", NamedTextColor.GRAY)).append(count)
                 .append(Component.newline()).append(ip).append(Component.newline());
