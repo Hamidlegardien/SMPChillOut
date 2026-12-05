@@ -145,6 +145,13 @@ achat:
   RESPAWN_ANCHOR: 500
   SPONGE: 200
   SNIFFER_EGG: 2000
+  # Nourriture (le reste coûte achat-defaut).
+  GOLDEN_CARROT: 100
+  GOLDEN_APPLE: 500
+  ENCHANTED_GOLDEN_APPLE: 25000
+  CAKE: 50
+  PUMPKIN_PIE: 20
+  RABBIT_STEW: 30
 
 # --- Livres enchantés (/shop > Livres), toujours au niveau max ---
 # Prix = livres-prix-de-base x niveau max x coût d'enclume de l'enchantement (x3 pour les rares comme Raccommodage).

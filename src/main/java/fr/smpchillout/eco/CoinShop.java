@@ -40,7 +40,7 @@ import java.util.Set;
 /** /shop: sell farming and resource items for MAD, see the prices, buy blocks, enchanted books and spawners. Prices in prix.yml. */
 public final class CoinShop implements Listener {
 
-    private enum Kind { MAIN, SELL, PRICES, SPAWNERS, BLOCKS, BOOKS, MINERALS }
+    private enum Kind { MAIN, SELL, PRICES, SPAWNERS, BLOCKS, BOOKS, MINERALS, FOOD }
 
     /** Blocks that cannot be bought: admin blocks, unobtainable ones, or sold elsewhere (spawners). */
     private static final Set<String> NOT_FOR_SALE = Set.of("BEDROCK", "BARRIER", "LIGHT", "STRUCTURE_BLOCK", "STRUCTURE_VOID",
@@ -62,6 +62,8 @@ public final class CoinShop implements Listener {
             Material.EMERALD, Material.EMERALD_ORE, Material.DEEPSLATE_EMERALD_ORE, Material.EMERALD_BLOCK,
             Material.DIAMOND, Material.DIAMOND_ORE, Material.DEEPSLATE_DIAMOND_ORE, Material.DIAMOND_BLOCK,
             Material.ANCIENT_DEBRIS, Material.NETHERITE_SCRAP, Material.NETHERITE_INGOT, Material.NETHERITE_BLOCK);
+    private static final List<Material> FOOD = Arrays.stream(Material.values())
+            .filter(m -> m.isEdible() && m.isItem() && !m.name().startsWith("LEGACY_")).toList();
     private static final int PRICES_VERSION = 3; // 2: lower spawner prices, 3: spawners halved, rare ores +50%
 
     private static final int DEPOSIT = 45; // slots 0-44 of the sell menu take the items to sell
@@ -171,6 +173,7 @@ public final class CoinShop implements Listener {
         menu.inventory.setItem(10, Items.icon(Material.CHEST, "Vendre", NamedTextColor.GREEN,
                 "Dépose tes récoltes et ressources", "et gagne des MAD."));
         menu.inventory.setItem(11, Items.icon(Material.BOOK, "Prix", NamedTextColor.YELLOW, "Ce que rapporte chaque objet."));
+        menu.inventory.setItem(12, Items.icon(Material.COOKED_BEEF, "Nourriture", NamedTextColor.GOLD, "Steaks, pain, pommes dorées..."));
         menu.inventory.setItem(13, Items.icon(Material.GRASS_BLOCK, "Blocs", NamedTextColor.AQUA, "Achète tous les blocs du jeu."));
         menu.inventory.setItem(14, Items.icon(Material.DIAMOND, "Minerais", NamedTextColor.AQUA, "Charbon, fer, or, diamant, netherite..."));
         menu.inventory.setItem(15, Items.icon(Material.ENCHANTED_BOOK, "Livres enchantés", NamedTextColor.LIGHT_PURPLE,
@@ -219,12 +222,12 @@ public final class CoinShop implements Listener {
     }
 
     private static List<Material> buyList(Kind kind) {
-        return kind == Kind.MINERALS ? MINERALS : BLOCKS;
+        return kind == Kind.MINERALS ? MINERALS : kind == Kind.FOOD ? FOOD : BLOCKS;
     }
 
     private void openBlocks(Player player, Kind kind, int page) {
         List<Material> list = buyList(kind);
-        Menu menu = new Menu(kind, page, 54, (kind == Kind.MINERALS ? "Minerais" : "Blocs") + " (page " + (page + 1) + "/" + ((list.size() - 1) / DEPOSIT + 1) + ")");
+        Menu menu = new Menu(kind, page, 54, (kind == Kind.MINERALS ? "Minerais" : kind == Kind.FOOD ? "Nourriture" : "Blocs") + " (page " + (page + 1) + "/" + ((list.size() - 1) / DEPOSIT + 1) + ")");
         for (int i = 0; i < DEPOSIT && page * DEPOSIT + i < list.size(); i++) {
             Material material = list.get(page * DEPOSIT + i);
             long price = blockPrice(menu, material);
@@ -348,25 +351,26 @@ public final class CoinShop implements Listener {
             case MAIN -> {
                 if (slot == 10) openSell(player);
                 else if (slot == 11) openPrices(player, 0);
+                else if (slot == 12) openBlocks(player, Kind.FOOD, 0);
                 else if (slot == 13) openBlocks(player, Kind.BLOCKS, 0);
                 else if (slot == 14) openBlocks(player, Kind.MINERALS, 0);
                 else if (slot == 15) openBooks(player, 0);
                 else if (slot == 16) openSpawners(player, 0);
             }
-            case PRICES, SPAWNERS, BLOCKS, BOOKS, MINERALS -> {
+            case PRICES, SPAWNERS, BLOCKS, BOOKS, MINERALS, FOOD -> {
                 int delta = slot == PREVIOUS ? -1 : slot == NEXT ? 1 : 0;
                 if (slot == BACK) open(player);
                 else if (delta != 0 && event.getCurrentItem() != null && event.getCurrentItem().getType() == Material.PAPER) {
                     switch (menu.kind) {
                         case PRICES -> openPrices(player, menu.page + delta);
                         case SPAWNERS -> openSpawners(player, menu.page + delta);
-                        case BLOCKS, MINERALS -> openBlocks(player, menu.kind, menu.page + delta);
+                        case BLOCKS, MINERALS, FOOD -> openBlocks(player, menu.kind, menu.page + delta);
                         default -> openBooks(player, menu.page + delta);
                     }
                 } else if (slot < DEPOSIT) {
                     switch (menu.kind) {
                         case SPAWNERS -> buySpawner(player, menu, event);
-                        case BLOCKS, MINERALS -> buyBlock(player, menu, event);
+                        case BLOCKS, MINERALS, FOOD -> buyBlock(player, menu, event);
                         case BOOKS -> buyBook(player, menu, event);
                         default -> {
                         }
