@@ -81,7 +81,8 @@ public final class TabPack implements Listener {
 
     /** The photo glyph, followed by empty lines that keep room for it under the text line. */
     public Component photo() {
-        Component result = Component.text("").font(FONT).color(NamedTextColor.WHITE);
+        // The font only on the glyph: children would inherit it and the spaces would show as empty boxes.
+        Component result = Component.empty().append(Component.text("").font(FONT).color(NamedTextColor.WHITE));
         for (int i = 0; i < (TabPackZip.GLYPH_HEIGHT + LINE_HEIGHT - 1) / LINE_HEIGHT; i++) {
             result = result.append(Component.newline()).append(Component.space());
         }
