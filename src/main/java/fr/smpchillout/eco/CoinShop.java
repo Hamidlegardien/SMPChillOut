@@ -21,16 +21,37 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+
 import java.io.File;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
-/** /shop: sell farming and resource items for MAD, see the prices, buy spawners. Prices in prix.yml. */
+/** /shop: sell farming and resource items for MAD, see the prices, buy blocks, enchanted books and spawners. Prices in prix.yml. */
 public final class CoinShop implements Listener {
 
-    private enum Kind { MAIN, SELL, PRICES, SPAWNERS }
+    private enum Kind { MAIN, SELL, PRICES, SPAWNERS, BLOCKS, BOOKS }
+
+    /** Blocks that cannot be bought: admin blocks, unobtainable ones, or sold elsewhere (spawners). */
+    private static final Set<String> NOT_FOR_SALE = Set.of("BEDROCK", "BARRIER", "LIGHT", "STRUCTURE_BLOCK", "STRUCTURE_VOID",
+            "JIGSAW", "SPAWNER", "TRIAL_SPAWNER", "VAULT", "END_PORTAL_FRAME", "REINFORCED_DEEPSLATE", "BUDDING_AMETHYST",
+            "DRAGON_EGG", "PETRIFIED_OAK_SLAB", "FARMLAND", "DIRT_PATH", "FROGSPAWN", "TEST_BLOCK", "TEST_INSTANCE_BLOCK");
+    private static final List<Material> BLOCKS = Arrays.stream(Material.values()).filter(m -> {
+        String name = m.name();
+        return m.isBlock() && m.isItem() && !m.isAir() && !name.startsWith("LEGACY_") && !NOT_FOR_SALE.contains(name)
+                && !name.contains("COMMAND_BLOCK") && !name.startsWith("INFESTED_");
+    }).toList();
+    private static final int PRICES_VERSION = 2; // 2: lower spawner prices
 
     private static final int DEPOSIT = 45; // slots 0-44 of the sell menu take the items to sell
     private static final int BACK = 49, PREVIOUS = 45, NEXT = 53;
@@ -41,12 +62,13 @@ public final class CoinShop implements Listener {
         final Inventory inventory;
         final Map<Material, Long> sell = new LinkedHashMap<>();
         final Map<EntityType, Long> spawners = new LinkedHashMap<>();
+        final YamlConfiguration prices;
 
         Menu(Kind kind, int page, int size, String title) {
             this.kind = kind;
             this.page = page;
             this.inventory = Bukkit.createInventory(this, size, Component.text(title));
-            YamlConfiguration prices = YamlConfiguration.loadConfiguration(file);
+            prices = YamlConfiguration.loadConfiguration(file);
             ConfigurationSection section = prices.getConfigurationSection("vente");
             if (section != null) for (String key : section.getKeys(false)) {
                 Material material = Material.matchMaterial(key);
@@ -71,12 +93,61 @@ public final class CoinShop implements Listener {
     private final JavaPlugin plugin;
     private final Coins coins;
     private final File file;
+    private final List<Enchantment> books;
 
     public CoinShop(JavaPlugin plugin, Coins coins) {
         this.plugin = plugin;
         this.coins = coins;
         this.file = new File(plugin.getDataFolder(), "prix.yml");
         if (!file.exists()) plugin.saveResource("prix.yml", false);
+        updatePrices();
+        this.books = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).stream()
+                .filter(e -> !e.getKey().getKey().contains("curse"))
+                .sorted(Comparator.comparing(e -> e.getKey().getKey())).toList();
+    }
+
+    /** Adds new sections (block and book prices) to an existing prix.yml, and once applies the new spawner prices. */
+    private void updatePrices() {
+        YamlConfiguration prices = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration defaults;
+        try (InputStreamReader reader = new InputStreamReader(plugin.getResource("prix.yml"), StandardCharsets.UTF_8)) {
+            defaults = YamlConfiguration.loadConfiguration(reader);
+        } catch (java.io.IOException e) {
+            return;
+        }
+        if (prices.getInt("version", 1) < PRICES_VERSION) {
+            prices.set("spawners", defaults.getConfigurationSection("spawners"));
+            prices.set("version", PRICES_VERSION);
+        }
+        prices.setDefaults(defaults);
+        prices.options().copyDefaults(true);
+        try {
+            prices.save(file);
+        } catch (java.io.IOException e) {
+            plugin.getLogger().warning("prix.yml : mise à jour impossible (" + e.getMessage() + ").");
+        }
+    }
+
+    private static long blockPrice(Menu menu, Material material) {
+        long fixed = menu.prices.getLong("achat." + material.name(), 0);
+        if (fixed <= 0 && material.name().endsWith("SHULKER_BOX")) fixed = menu.prices.getLong("achat.SHULKER_BOX", 0); // all colours
+        if (fixed > 0) return fixed;
+        // Never cheaper than what /shop pays for it: buying to resell must not make money.
+        return Math.max(menu.prices.getLong("achat-defaut", 10),
+                menu.sell.getOrDefault(material, 0L) * Math.max(2, menu.prices.getLong("achat-multiplicateur", 2)));
+    }
+
+    private static long bookPrice(Menu menu, Enchantment enchantment) {
+        long fixed = menu.prices.getLong("livres." + enchantment.getKey().getKey(), 0);
+        if (fixed > 0) return fixed;
+        long price = menu.prices.getLong("livres-prix-de-base", 1000) * enchantment.getMaxLevel() * Math.max(1, enchantment.getAnvilCost());
+        return enchantment.isTreasure() ? price * 3 : price;
+    }
+
+    private static ItemStack book(Enchantment enchantment) {
+        ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
+        book.editMeta(EnchantmentStorageMeta.class, meta -> meta.addStoredEnchant(enchantment, enchantment.getMaxLevel(), true));
+        return book;
     }
 
     // ---------- menus ----------
@@ -84,10 +155,13 @@ public final class CoinShop implements Listener {
     public void open(Player player) {
         Menu menu = new Menu(Kind.MAIN, 0, 27, "Shop");
         fill(menu.inventory);
-        menu.inventory.setItem(11, Items.icon(Material.CHEST, "Vendre", NamedTextColor.GREEN,
+        menu.inventory.setItem(10, Items.icon(Material.CHEST, "Vendre", NamedTextColor.GREEN,
                 "Dépose tes récoltes et ressources", "et gagne des MAD."));
-        menu.inventory.setItem(13, Items.icon(Material.BOOK, "Prix", NamedTextColor.YELLOW, "Ce que rapporte chaque objet."));
-        menu.inventory.setItem(15, Items.icon(Material.SPAWNER, "Spawners", NamedTextColor.LIGHT_PURPLE, "Achète des spawners avec tes MAD."));
+        menu.inventory.setItem(11, Items.icon(Material.BOOK, "Prix", NamedTextColor.YELLOW, "Ce que rapporte chaque objet."));
+        menu.inventory.setItem(13, Items.icon(Material.GRASS_BLOCK, "Blocs", NamedTextColor.AQUA, "Achète tous les blocs du jeu."));
+        menu.inventory.setItem(15, Items.icon(Material.ENCHANTED_BOOK, "Livres enchantés", NamedTextColor.LIGHT_PURPLE,
+                "Tous les enchantements, niveau max."));
+        menu.inventory.setItem(16, Items.icon(Material.SPAWNER, "Spawners", NamedTextColor.LIGHT_PURPLE, "Achète des spawners avec tes MAD."));
         menu.inventory.setItem(22, Items.icon(Material.SUNFLOWER, "Ton solde : " + Coins.format(coins.balance(player.getUniqueId())), NamedTextColor.GOLD));
         show(player, menu);
     }
@@ -127,6 +201,36 @@ public final class CoinShop implements Listener {
             menu.inventory.setItem(i, icon);
         }
         navigation(menu, entries.size());
+        show(player, menu);
+    }
+
+    private void openBlocks(Player player, int page) {
+        Menu menu = new Menu(Kind.BLOCKS, page, 54, "Blocs (page " + (page + 1) + "/" + ((BLOCKS.size() - 1) / DEPOSIT + 1) + ")");
+        for (int i = 0; i < DEPOSIT && page * DEPOSIT + i < BLOCKS.size(); i++) {
+            Material material = BLOCKS.get(page * DEPOSIT + i);
+            long price = blockPrice(menu, material);
+            ItemStack icon = new ItemStack(material);
+            icon.editMeta(meta -> meta.lore(List.of(
+                    Items.text("1 = " + Coins.format(price), NamedTextColor.GOLD),
+                    Items.text("Clic : x1   Shift-clic : x" + material.getMaxStackSize(), NamedTextColor.GRAY))));
+            menu.inventory.setItem(i, icon);
+        }
+        navigation(menu, BLOCKS.size());
+        show(player, menu);
+    }
+
+    private void openBooks(Player player, int page) {
+        Menu menu = new Menu(Kind.BOOKS, page, 54, "Livres — " + Coins.format(coins.balance(player.getUniqueId())));
+        for (int i = 0; i < DEPOSIT && page * DEPOSIT + i < books.size(); i++) {
+            Enchantment enchantment = books.get(page * DEPOSIT + i);
+            ItemStack icon = book(enchantment);
+            long price = bookPrice(menu, enchantment);
+            icon.editMeta(meta -> meta.lore(List.of(
+                    Items.text("Prix : " + Coins.format(price), NamedTextColor.GOLD),
+                    Items.text("Shift-clic pour acheter", NamedTextColor.GRAY))));
+            menu.inventory.setItem(i, icon);
+        }
+        navigation(menu, books.size());
         show(player, menu);
     }
 
@@ -223,18 +327,30 @@ public final class CoinShop implements Listener {
         if (!top) return;
         switch (menu.kind) {
             case MAIN -> {
-                if (slot == 11) openSell(player);
-                else if (slot == 13) openPrices(player, 0);
-                else if (slot == 15) openSpawners(player, 0);
+                if (slot == 10) openSell(player);
+                else if (slot == 11) openPrices(player, 0);
+                else if (slot == 13) openBlocks(player, 0);
+                else if (slot == 15) openBooks(player, 0);
+                else if (slot == 16) openSpawners(player, 0);
             }
-            case PRICES, SPAWNERS -> {
+            case PRICES, SPAWNERS, BLOCKS, BOOKS -> {
                 int delta = slot == PREVIOUS ? -1 : slot == NEXT ? 1 : 0;
                 if (slot == BACK) open(player);
                 else if (delta != 0 && event.getCurrentItem() != null && event.getCurrentItem().getType() == Material.PAPER) {
-                    if (menu.kind == Kind.PRICES) openPrices(player, menu.page + delta);
-                    else openSpawners(player, menu.page + delta);
-                } else if (menu.kind == Kind.SPAWNERS && slot < DEPOSIT) {
-                    buySpawner(player, menu, event);
+                    switch (menu.kind) {
+                        case PRICES -> openPrices(player, menu.page + delta);
+                        case SPAWNERS -> openSpawners(player, menu.page + delta);
+                        case BLOCKS -> openBlocks(player, menu.page + delta);
+                        default -> openBooks(player, menu.page + delta);
+                    }
+                } else if (slot < DEPOSIT) {
+                    switch (menu.kind) {
+                        case SPAWNERS -> buySpawner(player, menu, event);
+                        case BLOCKS -> buyBlock(player, menu, event);
+                        case BOOKS -> buyBook(player, menu, event);
+                        default -> {
+                        }
+                    }
                 }
             }
             default -> {
@@ -262,6 +378,47 @@ public final class CoinShop implements Listener {
             }
         }
         return left;
+    }
+
+    private void buyBlock(Player player, Menu menu, InventoryClickEvent event) {
+        int index = menu.page * DEPOSIT + event.getSlot();
+        if (index >= BLOCKS.size()) return;
+        Material material = BLOCKS.get(index);
+        int amount = event.isShiftClick() ? material.getMaxStackSize() : 1;
+        long price = blockPrice(menu, material) * amount;
+        if (!pay(player, price)) return;
+        give(player, new ItemStack(material, amount));
+        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.4f);
+        player.sendActionBar(Items.text(amount + "x ", NamedTextColor.GREEN).append(Component.translatable(material.translationKey()))
+                .append(Component.text(" pour " + Coins.format(price) + " — solde : " + Coins.format(coins.balance(player.getUniqueId())))));
+    }
+
+    private void buyBook(Player player, Menu menu, InventoryClickEvent event) {
+        int index = menu.page * DEPOSIT + event.getSlot();
+        if (index >= books.size()) return;
+        if (!event.isShiftClick()) {
+            player.sendActionBar(Component.text("Shift-clic pour acheter.", NamedTextColor.YELLOW));
+            return;
+        }
+        Enchantment enchantment = books.get(index);
+        long price = bookPrice(menu, enchantment);
+        if (!pay(player, price)) return;
+        give(player, book(enchantment));
+        player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.7f, 1.2f);
+        player.sendMessage(Items.text("Livre ", NamedTextColor.GREEN).append(enchantment.displayName(enchantment.getMaxLevel()))
+                .append(Component.text(" acheté pour " + Coins.format(price) + " !", NamedTextColor.GREEN)));
+        openBooks(player, menu.page);
+    }
+
+    private boolean pay(Player player, long price) {
+        if (coins.take(player.getUniqueId(), price)) return true;
+        player.sendMessage(Component.text("Il te faut " + Coins.format(price) + " (tu as "
+                + Coins.format(coins.balance(player.getUniqueId())) + ").", NamedTextColor.RED));
+        return false;
+    }
+
+    private static void give(Player player, ItemStack item) {
+        player.getInventory().addItem(item).values().forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
     }
 
     private void buySpawner(Player player, Menu menu, InventoryClickEvent event) {

@@ -2,7 +2,7 @@ name: SMPChillOut
 version: '${version}'
 main: fr.smpchillout.SMPChillOut
 api-version: '1.21'
-description: Poubelle, reroll, coffres verrouillés, boutiques, shop en MAD, spawners, login, claims, tombes, homes, TPA, sit, tree capitator...
+description: Poubelle, reroll, coffres verrouillés, boutiques, shop en MAD, spawners, daily, quêtes, orders, login, claims, tombes, homes, TPA, sit, tree capitator...
 
 commands:
   shop:
@@ -13,6 +13,18 @@ commands:
     description: Ton argent (MAD).
     aliases: [money, mad, argent]
     usage: /coins [joueur] | /coins payer <joueur> <montant>
+  daily:
+    description: Récompense du jour en MAD.
+    permission: smpchillout.daily
+  quetes:
+    description: Quêtes du jour (récompenses en MAD).
+    aliases: [quests, quete, quest]
+    permission: smpchillout.quetes
+  orders:
+    description: Ordres d'achat entre joueurs.
+    aliases: [order, ordres]
+    usage: /orders [mes | creer <objet> <quantité> <prix par objet>]
+    permission: smpchillout.orders
   register:
     description: Créer ton compte.
     aliases: [reg]
@@ -122,6 +134,12 @@ permissions:
     description: Ouvrir/casser tous les conteneurs verrouillés.
     default: op
   smpchillout.sit:
+    default: true
+  smpchillout.daily:
+    default: true
+  smpchillout.quetes:
+    default: true
+  smpchillout.orders:
     default: true
   smpchillout.shulker:
     description: Ouvrir une shulker en main (clic droit dans le vide).

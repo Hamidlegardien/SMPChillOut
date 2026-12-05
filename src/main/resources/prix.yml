@@ -79,18 +79,71 @@ vente:
 
 # Prix d'achat d'un spawner, par mob (https://jd.papermc.io/paper/org/bukkit/entity/EntityType.html).
 spawners:
-  PIG: 150000
-  COW: 150000
-  SHEEP: 150000
-  CHICKEN: 150000
-  ZOMBIE: 250000
-  SKELETON: 300000
-  SPIDER: 300000
-  CAVE_SPIDER: 300000
-  CREEPER: 400000
-  SLIME: 500000
-  MAGMA_CUBE: 500000
-  WITCH: 600000
-  BLAZE: 750000
-  ENDERMAN: 1000000
-  IRON_GOLEM: 1500000
+  PIG: 100000
+  COW: 100000
+  SHEEP: 100000
+  CHICKEN: 100000
+  ZOMBIE: 175000
+  SKELETON: 200000
+  SPIDER: 200000
+  CAVE_SPIDER: 200000
+  CREEPER: 275000
+  SLIME: 350000
+  MAGMA_CUBE: 350000
+  WITCH: 400000
+  BLAZE: 500000
+  ENDERMAN: 700000
+  IRON_GOLEM: 1000000
+
+# --- Achat de blocs (/shop > Blocs) ---
+# Prix d'un bloc sans prix ci-dessous : achat-defaut, ou son prix de vente x achat-multiplicateur s'il est plus cher.
+achat-defaut: 10
+achat-multiplicateur: 2
+# Prix fixes d'UN bloc (minerais, blocs compressés, blocs rares).
+achat:
+  COAL_ORE: 50
+  DEEPSLATE_COAL_ORE: 50
+  COPPER_ORE: 40
+  DEEPSLATE_COPPER_ORE: 40
+  IRON_ORE: 60
+  DEEPSLATE_IRON_ORE: 60
+  GOLD_ORE: 80
+  DEEPSLATE_GOLD_ORE: 80
+  NETHER_GOLD_ORE: 40
+  REDSTONE_ORE: 60
+  DEEPSLATE_REDSTONE_ORE: 60
+  LAPIS_ORE: 300
+  DEEPSLATE_LAPIS_ORE: 300
+  NETHER_QUARTZ_ORE: 40
+  EMERALD_ORE: 500
+  DEEPSLATE_EMERALD_ORE: 500
+  DIAMOND_ORE: 1000
+  DEEPSLATE_DIAMOND_ORE: 1000
+  RAW_COPPER_BLOCK: 60
+  RAW_IRON_BLOCK: 250
+  RAW_GOLD_BLOCK: 300
+  COPPER_BLOCK: 80
+  QUARTZ_BLOCK: 40
+  AMETHYST_BLOCK: 50
+  SLIME_BLOCK: 100
+  NETHERITE_BLOCK: 40000
+  ANVIL: 500
+  ENCHANTING_TABLE: 500
+  SHULKER_BOX: 1000
+  BEACON: 10000
+  CONDUIT: 5000
+  HEAVY_CORE: 10000
+  LODESTONE: 5000
+  RESPAWN_ANCHOR: 500
+  SPONGE: 200
+  SNIFFER_EGG: 2000
+
+# --- Livres enchantés (/shop > Livres), toujours au niveau max ---
+# Prix = livres-prix-de-base x niveau max x coût d'enclume de l'enchantement (x3 pour les rares comme Raccommodage).
+livres-prix-de-base: 1000
+# Prix fixes, par nom d'enchantement (ex : mending, efficiency, fortune, silk_touch).
+livres:
+  mending: 25000
+
+# Ne pas toucher : sert à mettre à jour ce fichier.
+version: 2

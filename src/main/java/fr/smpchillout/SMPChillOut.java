@@ -5,6 +5,8 @@ import fr.smpchillout.claim.ClaimListener;
 import fr.smpchillout.claim.ClaimManager;
 import fr.smpchillout.eco.CoinShop;
 import fr.smpchillout.eco.Coins;
+import fr.smpchillout.eco.Orders;
+import fr.smpchillout.eco.Quests;
 import fr.smpchillout.eco.Spawners;
 import fr.smpchillout.shop.ShopCommand;
 import fr.smpchillout.shop.ShopListener;
@@ -39,6 +41,8 @@ public final class SMPChillOut extends JavaPlugin {
         Auth auth = new Auth(this);
         Coins coins = new Coins(this);
         CoinShop coinShop = new CoinShop(this, coins);
+        Quests quests = new Quests(this, coins);
+        Orders orders = new Orders(this, coins);
         tabPack = new TabPack(this);
         Hud hud = new Hud(this, coins, tabPack, spawnArea::updateSign);
 
@@ -56,6 +60,8 @@ public final class SMPChillOut extends JavaPlugin {
         pm.registerEvents(new ChunkHoppers(this), this);
         pm.registerEvents(spawnArea, this);
         pm.registerEvents(coinShop, this);
+        pm.registerEvents(quests, this);
+        pm.registerEvents(orders, this);
         pm.registerEvents(new Spawners(this), this);
         pm.registerEvents(hud, this);
         pm.registerEvents(tabPack, this);
@@ -76,6 +82,9 @@ public final class SMPChillOut extends JavaPlugin {
         getCommand("item").setExecutor(specialItems);
         getCommand("shop").setExecutor(new ShopCommand(shops, coinShop));
         getCommand("coins").setExecutor(coins);
+        getCommand("daily").setExecutor(quests);
+        getCommand("quetes").setExecutor(quests);
+        getCommand("orders").setExecutor(orders);
         for (String name : List.of("register", "login", "unregister")) getCommand(name).setExecutor(auth);
         LockCommand lockCommand = new LockCommand(locks);
         for (String name : List.of("lock", "unlock", "trust", "untrust")) getCommand(name).setExecutor(lockCommand);
