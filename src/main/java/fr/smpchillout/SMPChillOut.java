@@ -9,6 +9,7 @@ import fr.smpchillout.eco.Orders;
 import fr.smpchillout.eco.Quests;
 import fr.smpchillout.eco.ShopPanel;
 import fr.smpchillout.eco.Trades;
+import fr.smpchillout.eco.WebPanel;
 import fr.smpchillout.eco.Spawners;
 import fr.smpchillout.shop.ShopCommand;
 import fr.smpchillout.shop.ShopListener;
@@ -44,6 +45,7 @@ public final class SMPChillOut extends JavaPlugin {
         Coins coins = new Coins(this);
         CoinShop coinShop = new CoinShop(this, coins);
         ShopPanel shopPanel = new ShopPanel(this, coinShop);
+        new WebPanel(this, coins, coinShop);
         Quests quests = new Quests(this, coins);
         Orders orders = new Orders(this, coins);
         Trades trades = new Trades(this, coins);

@@ -40,6 +40,20 @@ public final class Coins implements TabExecutor {
         return data.getLong("soldes." + player, 0);
     }
 
+    /** Every player who ever had MAD, with his balance. */
+    public java.util.Map<UUID, Long> all() {
+        java.util.Map<UUID, Long> all = new java.util.LinkedHashMap<>();
+        var section = data.getConfigurationSection("soldes");
+        if (section != null) for (String key : section.getKeys(false)) {
+            try {
+                all.put(UUID.fromString(key), section.getLong(key));
+            } catch (IllegalArgumentException notAUuid) {
+                // ignored: hand-edited line
+            }
+        }
+        return all;
+    }
+
     public void add(UUID player, long amount) {
         data.set("soldes." + player, balance(player) + amount);
         save();

@@ -51,6 +51,13 @@ quetes:
     - {nom: "Tue 50 monstres", type: tuer, cible: "*", nombre: 50, recompense: 2000}
     - {nom: "Pêche 15 poissons", type: pecher, cible: "*", nombre: 15, recompense: 1500}
 
+panel-web:
+  # Lien du panel web (vide = le lien intégré au plugin, "off" pour couper la liaison).
+  url: ""
+  # Secret partagé avec Vercel : créé tout seul au premier démarrage. Copie-le dans la variable PLUGIN_SECRET du projet Vercel.
+  # Ne le donne à personne : avec lui, on peut piloter le serveur.
+  secret: ""
+
 orders:
   # Ordres actifs maximum par joueur (/orders).
   max-par-joueur: 10

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel SMP Chill Out</title>
+<style>
+  :root { --bg:#14161a; --card:#1d2026; --line:#2c3038; --text:#e6e6e6; --muted:#9aa0a8; --accent:#f0b429; --ok:#4caf50; --bad:#e5534b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; gap:16px; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  #status { color:var(--muted); font-size:13px; }
+  #status.ok::before { content:"● "; color:var(--ok); } #status.bad::before { content:"● "; color:var(--bad); }
+  nav { display:flex; gap:4px; margin-left:auto; flex-wrap:wrap; }
+  nav button { background:none; border:1px solid var(--line); color:var(--text); padding:6px 12px; border-radius:6px; cursor:pointer; }
+  nav button[aria-selected="true"] { background:var(--accent); color:#111; border-color:var(--accent); }
+  main { max-width:1000px; margin:0 auto; padding:20px; }
+  section { display:none; } section.shown { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:13px; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  input, select { background:#111317; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; }
+  input.price { width:120px; text-align:right; }
+  button.act { background:var(--accent); color:#111; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; font-weight:600; }
+  button.act.light { background:none; color:var(--text); border:1px solid var(--line); font-weight:400; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .muted { color:var(--muted); font-size:13px; }
+  #login { max-width:360px; margin:12vh auto; }
+  #toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--card); border:1px solid var(--line); padding:10px 16px; border-radius:8px; display:none; }
+  pre { background:#111317; border:1px solid var(--line); border-radius:6px; padding:10px; max-height:300px; overflow:auto; margin:12px 0 0; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<form id="login" class="card" hidden>
+  <h2>Panel SMP Chill Out</h2>
+  <label for="password">Mot de passe</label>
+  <div class="row" style="margin-top:6px">
+    <input id="password" type="password" autocomplete="current-password" required style="flex:1">
+    <button class="act">Entrer</button>
+  </div>
+  <p id="loginError" class="muted" role="alert"></p>
+</form>
+
+<div id="app" hidden>
+  <header>
+    <h1>SMP Chill Out</h1>
+    <span id="status" role="status">Connexion…</span>
+    <nav role="tablist">
+      <button role="tab" data-tab="players" aria-selected="true">Joueurs</button>
+      <button role="tab" data-tab="money">Argent</button>
+      <button role="tab" data-tab="shop">Shop</button>
+      <button role="tab" data-tab="console">Console</button>
+      <button id="logout" class="light">Déconnexion</button>
+    </nav>
+  </header>
+  <main>
+    <section id="players" class="shown">
+      <div class="card"><h2>En ligne</h2><table><thead><tr><th>Joueur</th><th class="num">Morts</th><th class="num">Solde</th></tr></thead><tbody id="onlineRows"></tbody></table></div>
+    </section>
+
+    <section id="money">
+      <div class="card">
+        <h2>Soldes (MAD)</h2>
+        <table><thead><tr><th>Joueur</th><th class="num">Solde</th><th>Modifier</th></tr></thead><tbody id="moneyRows"></tbody></table>
+      </div>
+    </section>
+
+    <section id="shop">
+      <div class="card">
+        <div class="row" style="margin-bottom:12px">
+          <label for="sectionPick">Section</label>
+          <select id="sectionPick">
+            <option value="vente">Prix de vente (ce que /shop paie)</option>
+            <option value="boutique">Divers (objets en vente)</option>
+            <option value="achat">Prix d'achat fixes (blocs, minerais, nourriture)</option>
+            <option value="spawners">Spawners</option>
+          </select>
+        </div>
+        <form id="addForm" class="row" style="margin-bottom:12px">
+          <input id="addKey" placeholder="Nom Minecraft (ex : DIAMOND, BLAZE)" required pattern="[A-Za-z0-9_]+" aria-label="Nom de l'objet ou du mob">
+          <input id="addPrice" class="price" type="number" min="0" step="1" placeholder="Prix" required aria-label="Prix">
+          <button class="act">Ajouter / modifier</button>
+        </form>
+        <table><thead><tr><th>Objet</th><th class="num">Prix (MAD)</th><th></th></tr></thead><tbody id="priceRows"></tbody></table>
+        <p class="muted">Mettre 0 retire l'objet. Les changements arrivent en jeu en quelques secondes.</p>
+      </div>
+    </section>
+
+    <section id="console">
+      <div class="card">
+        <h2>Commande serveur</h2>
+        <form id="commandForm" class="row">
+          <input id="command" placeholder="ex : say Bonjour, give Pseudo diamond 5" style="flex:1" required aria-label="Commande">
+          <button class="act">Envoyer</button>
+        </form>
+        <p class="muted">Exécutée par la console du serveur. Le texte qu'elle affiche reste dans la console Minestrator.</p>
+        <h2 style="margin-top:16px">Dernières actions</h2>
+        <pre id="log"></pre>
+        <p class="muted" id="pending"></p>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mad = (n) => Number(n || 0).toLocaleString("fr-FR");
+let password = sessionStorage.getItem("panel-password") || "";
+let state = null;
+
+function toast(text) {
+  const t = $("toast"); t.textContent = text; t.style.display = "block";
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => (t.style.display = "none"), 3000);
+}
+
+async function api(path, body) {
+  const response = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: { "x-password": password, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401) { logout(data.error); throw new Error(data.error); }
+  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  return data;
+}
+
+async function act(action, done) {
+  try { await api("/api/action", action); toast(done + " — appliqué en jeu dans quelques secondes"); refresh(); }
+  catch (e) { toast("Erreur : " + e.message); }
+}
+
+function logout(message) {
+  password = ""; sessionStorage.removeItem("panel-password");
+  $("app").hidden = true; $("login").hidden = false; $("loginError").textContent = message || "";
+}
+
+async function refresh() {
+  if (!password) return;
+  try {
+    const data = await api("/api/state");
+    state = data.state;
+    render(data.pending);
+  } catch (e) {
+    $("status").className = "bad"; $("status").textContent = e.message;
+  }
+}
+
+function render(pending) {
+  const age = state ? Math.round((Date.now() - state.seen) / 1000) : null;
+  const online = age !== null && age < 30;
+  $("status").className = online ? "ok" : "bad";
+  $("status").textContent = state ? (online ? `Serveur connecté (il y a ${age} s)` : `Serveur hors ligne (dernier contact il y a ${Math.round(age / 60)} min)`) : "Le serveur ne s'est jamais connecté";
+  if (!state) return;
+
+  $("onlineRows").innerHTML = state.online.length ? state.online.map((p) =>
+    `<tr><td>${esc(p.name)}</td><td class="num">${p.deaths}</td><td class="num">${mad(p.balance)}</td></tr>`).join("")
+    : `<tr><td colspan="3" class="muted">Personne en ligne</td></tr>`;
+
+  if (!document.activeElement || !$("moneyRows").contains(document.activeElement)) {
+    $("moneyRows").innerHTML = state.balances.map((p) => `<tr>
+      <td>${esc(p.name)}</td><td class="num">${mad(p.balance)}</td>
+      <td><form class="row coins" data-uuid="${esc(p.uuid)}" data-name="${esc(p.name)}">
+        <select aria-label="Opération pour ${esc(p.name)}"><option value="add">Donner</option><option value="take">Retirer</option><option value="set">Mettre à</option></select>
+        <input class="price" type="number" min="0" step="1" required aria-label="Montant pour ${esc(p.name)}">
+        <button class="act light">OK</button></form></td></tr>`).join("");
+  }
+
+  const section = $("sectionPick").value;
+  const prices = Object.entries(state.prices?.[section] || {}).filter(([, v]) => v > 0).sort(([a], [b]) => a.localeCompare(b));
+  if (!document.activeElement || !$("priceRows").contains(document.activeElement)) {
+    $("priceRows").innerHTML = prices.map(([key, value]) => `<tr>
+      <td>${esc(key)}</td>
+      <td class="num"><form class="row price-edit" data-key="${esc(key)}" style="justify-content:flex-end">
+        <input class="price" type="number" min="0" step="1" value="${value}" required aria-label="Prix de ${esc(key)}">
+        <button class="act light">OK</button></form></td>
+      <td><button class="act light remove" data-key="${esc(key)}">Retirer</button></td></tr>`).join("");
+  }
+
+  $("log").textContent = (state.log || []).slice().reverse().join("\n") || "Rien pour l'instant.";
+  $("pending").textContent = pending.length ? `${pending.length} action(s) en attente du serveur.` : "";
+}
+
+$("login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  password = $("password").value;
+  try {
+    await api("/api/state");
+    sessionStorage.setItem("panel-password", password);
+    $("login").hidden = true; $("app").hidden = false; refresh();
+  } catch (err) { $("loginError").textContent = err.message; }
+});
+$("logout").addEventListener("click", () => logout());
+
+document.querySelectorAll("[role=tab][data-tab]").forEach((tab) => tab.addEventListener("click", () => {
+  document.querySelectorAll("[role=tab][data-tab]").forEach((t) => t.setAttribute("aria-selected", t === tab));
+  document.querySelectorAll("main section").forEach((s) => s.classList.toggle("shown", s.id === tab.dataset.tab));
+}));
+
+$("sectionPick").addEventListener("change", () => refresh());
+
+document.addEventListener("submit", (e) => {
+  const form = e.target;
+  if (form.classList.contains("coins")) {
+    e.preventDefault();
+    const mode = form.querySelector("select").value, amount = Number(form.querySelector("input").value);
+    act({ type: "coins", uuid: form.dataset.uuid, name: form.dataset.name, mode, amount }, `${form.dataset.name} : ${mode} ${mad(amount)} MAD`);
+    form.reset();
+  } else if (form.classList.contains("price-edit")) {
+    e.preventDefault();
+    const price = Number(form.querySelector("input").value);
+    act({ type: "price", section: $("sectionPick").value, key: form.dataset.key, price }, `${form.dataset.key} : ${mad(price)} MAD`);
+    form.querySelector("input").blur();
+  }
+});
+
+$("priceRows").addEventListener("click", (e) => {
+  const key = e.target.closest(".remove")?.dataset.key;
+  if (key && confirm(`Retirer ${key} ?`)) act({ type: "price", section: $("sectionPick").value, key, price: 0 }, `${key} retiré`);
+});
+
+$("addForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const key = $("addKey").value.trim().toUpperCase(), price = Number($("addPrice").value);
+  act({ type: "price", section: $("sectionPick").value, key, price }, `${key} : ${mad(price)} MAD`);
+  e.target.reset();
+});
+
+$("commandForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const command = $("command").value;
+  if (confirm(`Exécuter « ${command} » sur le serveur ?`)) { act({ type: "command", command }, "Commande envoyée"); e.target.reset(); }
+});
+
+if (password) { $("app").hidden = false; refresh(); } else { $("login").hidden = false; }
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
