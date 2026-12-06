@@ -41,6 +41,8 @@ vente:
   SLIME_BALL: 5
   ENDER_PEARL: 15
   BLAZE_ROD: 15
+  BREEZE_ROD: 15
+  WIND_CHARGE: 2
   # --- Bois ---
   OAK_LOG: 2
   SPRUCE_LOG: 2
@@ -152,6 +154,12 @@ achat:
   CAKE: 50
   PUMPKIN_PIE: 20
   RABBIT_STEW: 30
+
+# --- Divers (/shop > Divers) : objets en vente et leur prix d'UN objet. Modifiable en jeu avec /shop panel.
+# Mettre 0 retire l'objet de la vente.
+boutique:
+  BREEZE_ROD: 40
+  WIND_CHARGE: 10
 
 # --- Livres enchantés (/shop > Livres), toujours au niveau max ---
 # Prix = livres-prix-de-base x niveau max x coût d'enclume de l'enchantement (x3 pour les rares comme Raccommodage).

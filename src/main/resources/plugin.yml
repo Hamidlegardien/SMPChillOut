@@ -8,7 +8,7 @@ commands:
   shop:
     description: Shop (vendre contre des MAD, spawners) et boutiques PNJ.
     aliases: [shops, boutique]
-    usage: /shop [item|list|admin|aide]
+    usage: /shop [item|list|panel|admin|aide]
   coins:
     description: Ton argent (MAD).
     aliases: [money, mad, argent]

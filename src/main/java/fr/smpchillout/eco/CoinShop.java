@@ -40,7 +40,7 @@ import java.util.Set;
 /** /shop: sell farming and resource items for MAD, see the prices, buy blocks, enchanted books and spawners. Prices in prix.yml. */
 public final class CoinShop implements Listener {
 
-    private enum Kind { MAIN, SELL, PRICES, SPAWNERS, BLOCKS, BOOKS, MINERALS, FOOD }
+    private enum Kind { MAIN, SELL, PRICES, SPAWNERS, BLOCKS, BOOKS, MINERALS, FOOD, MISC }
 
     /** Blocks that cannot be bought: admin blocks, unobtainable ones, or sold elsewhere (spawners). */
     private static final Set<String> NOT_FOR_SALE = Set.of("BEDROCK", "BARRIER", "LIGHT", "STRUCTURE_BLOCK", "STRUCTURE_VOID",
@@ -90,7 +90,7 @@ public final class CoinShop implements Listener {
             section = prices.getConfigurationSection("spawners");
             if (section != null) for (String key : section.getKeys(false)) {
                 try {
-                    spawners.put(EntityType.valueOf(key.toUpperCase()), section.getLong(key));
+                    if (section.getLong(key) > 0) spawners.put(EntityType.valueOf(key.toUpperCase()), section.getLong(key)); // 0 = removed
                 } catch (IllegalArgumentException unknownMob) {
                     plugin.getLogger().warning("prix.yml : mob inconnu " + key);
                 }
@@ -143,8 +143,14 @@ public final class CoinShop implements Listener {
         }
     }
 
+    /** prix.yml, also edited live by /shop panel. */
+    public File file() {
+        return file;
+    }
+
     private static long blockPrice(Menu menu, Material material) {
-        long fixed = menu.prices.getLong("achat." + material.name(), 0);
+        long fixed = menu.prices.getLong("boutique." + material.name(), 0);
+        if (fixed <= 0) fixed = menu.prices.getLong("achat." + material.name(), 0);
         if (fixed <= 0 && material.name().endsWith("SHULKER_BOX")) fixed = menu.prices.getLong("achat.SHULKER_BOX", 0); // all colours
         if (fixed > 0) return fixed;
         // Never cheaper than what /shop pays for it: buying to resell must not make money.
@@ -179,6 +185,7 @@ public final class CoinShop implements Listener {
         menu.inventory.setItem(15, Items.icon(Material.ENCHANTED_BOOK, "Livres enchantés", NamedTextColor.LIGHT_PURPLE,
                 "Tous les enchantements, niveau max."));
         menu.inventory.setItem(16, Items.icon(Material.SPAWNER, "Spawners", NamedTextColor.LIGHT_PURPLE, "Achète des spawners avec tes MAD."));
+        menu.inventory.setItem(20, Items.icon(Material.BREEZE_ROD, "Divers", NamedTextColor.WHITE, "Tiges de breeze, charges de vent..."));
         menu.inventory.setItem(22, Items.icon(Material.SUNFLOWER, "Ton solde : " + Coins.format(coins.balance(player.getUniqueId())), NamedTextColor.GOLD));
         show(player, menu);
     }
@@ -221,13 +228,18 @@ public final class CoinShop implements Listener {
         show(player, menu);
     }
 
-    private static List<Material> buyList(Kind kind) {
-        return kind == Kind.MINERALS ? MINERALS : kind == Kind.FOOD ? FOOD : BLOCKS;
+    private List<Material> buyList(Kind kind) {
+        if (kind != Kind.MISC) return kind == Kind.MINERALS ? MINERALS : kind == Kind.FOOD ? FOOD : BLOCKS;
+        // "Divers": the items of the boutique section (added with /shop panel), 0 = removed.
+        ConfigurationSection section = YamlConfiguration.loadConfiguration(file).getConfigurationSection("boutique");
+        if (section == null) return List.of();
+        return section.getKeys(false).stream().filter(key -> section.getLong(key) > 0)
+                .map(Material::matchMaterial).filter(m -> m != null && m.isItem()).toList();
     }
 
     private void openBlocks(Player player, Kind kind, int page) {
         List<Material> list = buyList(kind);
-        Menu menu = new Menu(kind, page, 54, (kind == Kind.MINERALS ? "Minerais" : kind == Kind.FOOD ? "Nourriture" : "Blocs") + " (page " + (page + 1) + "/" + ((list.size() - 1) / DEPOSIT + 1) + ")");
+        Menu menu = new Menu(kind, page, 54, (kind == Kind.MINERALS ? "Minerais" : kind == Kind.FOOD ? "Nourriture" : kind == Kind.MISC ? "Divers" : "Blocs") + " (page " + (page + 1) + "/" + ((list.size() - 1) / DEPOSIT + 1) + ")");
         for (int i = 0; i < DEPOSIT && page * DEPOSIT + i < list.size(); i++) {
             Material material = list.get(page * DEPOSIT + i);
             long price = blockPrice(menu, material);
@@ -356,21 +368,22 @@ public final class CoinShop implements Listener {
                 else if (slot == 14) openBlocks(player, Kind.MINERALS, 0);
                 else if (slot == 15) openBooks(player, 0);
                 else if (slot == 16) openSpawners(player, 0);
+                else if (slot == 20) openBlocks(player, Kind.MISC, 0);
             }
-            case PRICES, SPAWNERS, BLOCKS, BOOKS, MINERALS, FOOD -> {
+            case PRICES, SPAWNERS, BLOCKS, BOOKS, MINERALS, FOOD, MISC -> {
                 int delta = slot == PREVIOUS ? -1 : slot == NEXT ? 1 : 0;
                 if (slot == BACK) open(player);
                 else if (delta != 0 && event.getCurrentItem() != null && event.getCurrentItem().getType() == Material.PAPER) {
                     switch (menu.kind) {
                         case PRICES -> openPrices(player, menu.page + delta);
                         case SPAWNERS -> openSpawners(player, menu.page + delta);
-                        case BLOCKS, MINERALS, FOOD -> openBlocks(player, menu.kind, menu.page + delta);
+                        case BLOCKS, MINERALS, FOOD, MISC -> openBlocks(player, menu.kind, menu.page + delta);
                         default -> openBooks(player, menu.page + delta);
                     }
                 } else if (slot < DEPOSIT) {
                     switch (menu.kind) {
                         case SPAWNERS -> buySpawner(player, menu, event);
-                        case BLOCKS, MINERALS, FOOD -> buyBlock(player, menu, event);
+                        case BLOCKS, MINERALS, FOOD, MISC -> buyBlock(player, menu, event);
                         case BOOKS -> buyBook(player, menu, event);
                         default -> {
                         }

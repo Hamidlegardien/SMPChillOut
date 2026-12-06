@@ -7,6 +7,7 @@ import fr.smpchillout.eco.CoinShop;
 import fr.smpchillout.eco.Coins;
 import fr.smpchillout.eco.Orders;
 import fr.smpchillout.eco.Quests;
+import fr.smpchillout.eco.ShopPanel;
 import fr.smpchillout.eco.Trades;
 import fr.smpchillout.eco.Spawners;
 import fr.smpchillout.shop.ShopCommand;
@@ -42,6 +43,7 @@ public final class SMPChillOut extends JavaPlugin {
         Auth auth = new Auth(this);
         Coins coins = new Coins(this);
         CoinShop coinShop = new CoinShop(this, coins);
+        ShopPanel shopPanel = new ShopPanel(this, coinShop);
         Quests quests = new Quests(this, coins);
         Orders orders = new Orders(this, coins);
         Trades trades = new Trades(this, coins);
@@ -62,6 +64,7 @@ public final class SMPChillOut extends JavaPlugin {
         pm.registerEvents(new ChunkHoppers(this), this);
         pm.registerEvents(spawnArea, this);
         pm.registerEvents(coinShop, this);
+        pm.registerEvents(shopPanel, this);
         pm.registerEvents(quests, this);
         pm.registerEvents(orders, this);
         pm.registerEvents(trades, this);
@@ -83,7 +86,7 @@ public final class SMPChillOut extends JavaPlugin {
         getCommand("craft").setExecutor(trash);
         getCommand("treecapitator").setExecutor(trees);
         getCommand("item").setExecutor(specialItems);
-        getCommand("shop").setExecutor(new ShopCommand(shops, coinShop));
+        getCommand("shop").setExecutor(new ShopCommand(shops, coinShop, shopPanel));
         getCommand("coins").setExecutor(coins);
         getCommand("daily").setExecutor(quests);
         getCommand("quetes").setExecutor(quests);
