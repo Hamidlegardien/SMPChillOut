@@ -4,8 +4,27 @@ import { createHash, timingSafeEqual } from "node:crypto";
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 
+// "Redis" from the Vercel Storage tab (free plan) gives REDIS_URL: a normal connection, kept between calls.
+let connecting = null;
+function tcp() {
+  connecting ??= import("redis").then(async ({ createClient }) => {
+    const client = createClient({ url: process.env.REDIS_URL });
+    client.on("error", (e) => console.error("Redis", e.message));
+    await client.connect();
+    return client;
+  }).catch((e) => {
+    connecting = null; // retry at the next call
+    throw e;
+  });
+  return connecting;
+}
+
 /** Runs Redis commands in one round trip; returns their results in order. */
 export async function redis(...commands) {
+  if (process.env.REDIS_URL) {
+    const client = await tcp();
+    return Promise.all(commands.map((command) => client.sendCommand(command))); // sent together (auto-pipelined)
+  }
   if (!REDIS_URL || !REDIS_TOKEN) throw new Error("Base Redis non branchée (onglet Storage du projet Vercel).");
   const response = await fetch(`${REDIS_URL}/pipeline`, {
     method: "POST",
