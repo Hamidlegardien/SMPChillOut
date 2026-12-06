@@ -40,7 +40,7 @@ import java.util.UUID;
 
 public final class ShopManager {
 
-    static final String ADMIN = "smpchillout.shop.admin";
+    public static final String ADMIN = "smpchillout.shop.admin";
     static final List<EntityType> TYPES = List.of(EntityType.VILLAGER, EntityType.WANDERING_TRADER,
             EntityType.IRON_GOLEM, EntityType.ALLAY, EntityType.FOX, EntityType.CAT, EntityType.PANDA);
 
