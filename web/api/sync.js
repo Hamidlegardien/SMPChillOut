@@ -1,5 +1,18 @@
 import { handle, redis, same, send } from "../lib/common.js";
 
+/** Live map: terrain colors per chunk, one Redis hash per world ("cx,cz" -> 16 colors). Anything malformed is dropped. */
+function tileCommands(tiles) {
+  const commands = [];
+  if (!tiles || typeof tiles !== "object") return commands;
+  for (const [world, chunks] of Object.entries(tiles).slice(0, 8)) {
+    if (!/^[\w-]{1,32}$/.test(world) || !chunks || typeof chunks !== "object") continue;
+    const fields = Object.entries(chunks).slice(0, 500)
+      .filter(([key, colors]) => /^-?\d{1,6},-?\d{1,6}$/.test(key) && /^[0-9a-f]{96}$/.test(colors));
+    if (fields.length) commands.push(["HSET", `map:${world}`, ...fields.flat()]);
+  }
+  return commands;
+}
+
 /**
  * Called by the plugin every few seconds (the server cannot be reached from outside, so it comes to us).
  * Body: { state: {...}, done: [action ids already applied] }. Answer: { actions: [pending actions] }.
@@ -14,6 +27,7 @@ export default handle(async (req, res) => {
   const [raw] = await redis(["LRANGE", "actions", "0", "-1"]);
   const commands = raw.filter((r) => doneIds.has(JSON.parse(r).id)).map((r) => ["LREM", "actions", "1", r]);
   if (state && typeof state === "object") commands.push(["SET", "state", JSON.stringify({ ...state, seen: Date.now() })]);
+  commands.push(...tileCommands(req.body?.tiles));
   commands.push(["LRANGE", "actions", "0", "-1"]);
   const results = await redis(...commands);
   send(res, 200, { actions: results[results.length - 1].map((r) => JSON.parse(r)) });

@@ -6,6 +6,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
 import org.bukkit.configuration.ConfigurationSection;
@@ -27,6 +30,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -44,6 +48,8 @@ public final class WebPanel {
     public static final String DEFAULT_URL = "https://smpchillout-panel.vercel.app";
     private static final Set<String> SECTIONS = Set.of("vente", "boutique", "achat", "spawners");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final int TILES_PER_SYNC = 64;
+    private static final long TILE_REFRESH_MS = 10 * 60_000;
 
     private final JavaPlugin plugin;
     private final Coins coins;
@@ -56,6 +62,7 @@ public final class WebPanel {
     private List<String> done = new ArrayList<>(); // ids to confirm at the next sync
     private boolean busy;
     private String lastProblem = "";
+    private final Map<String, Long> sampled = new HashMap<>(); // "world:cx,cz" -> when its colors were last sent
 
     public WebPanel(JavaPlugin plugin, Coins coins, CoinShop shop) {
         this.plugin = plugin;
@@ -86,6 +93,7 @@ public final class WebPanel {
         JsonObject body = new JsonObject();
         body.add("state", state());
         body.add("done", new Gson().toJsonTree(done));
+        body.add("tiles", tiles());
         List<String> sent = done;
         HttpRequest request = HttpRequest.newBuilder(sync).timeout(Duration.ofSeconds(15))
                 .header("Authorization", "Bearer " + secret).header("Content-Type", "application/json")
@@ -129,9 +137,23 @@ public final class WebPanel {
             p.addProperty("uuid", player.getUniqueId().toString());
             p.addProperty("deaths", player.getStatistic(Statistic.DEATHS));
             p.addProperty("balance", coins.balance(player.getUniqueId()));
+            Location at = player.getLocation();
+            p.addProperty("world", at.getWorld().getName());
+            p.addProperty("x", at.getBlockX());
+            p.addProperty("y", at.getBlockY());
+            p.addProperty("z", at.getBlockZ());
             online.add(p);
         }
         state.add("online", online);
+        Location spawn = Bukkit.getWorlds().get(0).getSpawnLocation();
+        JsonObject spawnJson = new JsonObject();
+        spawnJson.addProperty("world", spawn.getWorld().getName());
+        spawnJson.addProperty("x", spawn.getBlockX());
+        spawnJson.addProperty("z", spawn.getBlockZ());
+        state.add("spawn", spawnJson);
+        JsonArray worlds = new JsonArray();
+        for (World world : Bukkit.getWorlds()) if (world.getEnvironment() == World.Environment.NORMAL) worlds.add(world.getName());
+        state.add("worlds", worlds);
         JsonArray balances = new JsonArray();
         for (Map.Entry<UUID, Long> entry : coins.all().entrySet()) {
             OfflinePlayer player = Bukkit.getOfflinePlayer(entry.getKey());
@@ -153,6 +175,51 @@ public final class WebPanel {
         state.add("prices", sections);
         state.add("log", new Gson().toJsonTree(log));
         return state;
+    }
+
+    // ---------- live map ----------
+
+    /**
+     * Terrain colors of loaded chunks not sent for 10 minutes, a few per sync: the map fills in where players go.
+     * shortcut: only overworld-type worlds (the Nether roof would hide everything), 4x4 samples per chunk.
+     */
+    private JsonObject tiles() {
+        JsonObject all = new JsonObject();
+        int budget = TILES_PER_SYNC;
+        long now = System.currentTimeMillis();
+        for (World world : Bukkit.getWorlds()) {
+            if (world.getEnvironment() != World.Environment.NORMAL) continue;
+            JsonObject tiles = new JsonObject();
+            for (Chunk chunk : world.getLoadedChunks()) {
+                if (budget == 0) break;
+                String key = chunk.getX() + "," + chunk.getZ();
+                Long at = sampled.get(world.getName() + ":" + key);
+                if (at != null && now - at < TILE_REFRESH_MS) continue;
+                sampled.put(world.getName() + ":" + key, now);
+                tiles.addProperty(key, colors(world, chunk));
+                budget--;
+            }
+            if (!tiles.isEmpty()) all.add(world.getName(), tiles);
+        }
+        return all;
+    }
+
+    /** 16 colors (one every 4 blocks), 6 hex digits each, shaded by slope like a vanilla map. */
+    private static String colors(World world, Chunk chunk) {
+        StringBuilder colors = new StringBuilder(96);
+        int[] north = new int[4];
+        for (int row = 0; row < 4; row++) {
+            for (int col = 0; col < 4; col++) {
+                var block = world.getHighestBlockAt(chunk.getX() * 16 + col * 4 + 2, chunk.getZ() * 16 + row * 4 + 2);
+                int y = block.getY();
+                double shade = row == 0 || y == north[col] ? 0.86 : y > north[col] ? 1.0 : 0.71;
+                north[col] = y;
+                int rgb = block.getBlockData().getMapColor().asRGB();
+                int r = (int) (((rgb >> 16) & 255) * shade), g = (int) (((rgb >> 8) & 255) * shade), b = (int) ((rgb & 255) * shade);
+                colors.append(String.format("%02x%02x%02x", r, g, b));
+            }
+        }
+        return colors.toString();
     }
 
     // ---------- what the site asks ----------
