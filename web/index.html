@@ -57,13 +57,10 @@
   td.num, th.num { text-align: right; }
   .who { display: flex; align-items: center; gap: 10px; }
   .avatar { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #10141a; flex: none; }
-  .mad { color: var(--gold); }
-  .mad::after { content: " MAD"; color: var(--muted); font-size: 12px; }
   .coords { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 
   input, select { background: #0e1216; border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; }
   input:hover, select:hover { border-color: var(--line-2); }
-  input.price { width: 120px; text-align: right; }
   .btn { background: var(--grass); color: #0f1a09; border: 0; border-radius: 7px; padding: 7px 14px; cursor: pointer; font-weight: 650; }
   .btn:hover { background: #7bcc52; }
   .btn.ghost { background: none; color: var(--text); border: 1px solid var(--line); font-weight: 500; }
@@ -90,6 +87,37 @@
   .player-list button { width: 100%; display: flex; align-items: center; gap: 10px; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 9px 4px; cursor: pointer; text-align: left; }
   .player-list button:hover { background: var(--panel-2); }
 
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--line-2); margin-left: 6px; }
+  .dot.on { background: var(--grass); }
+  .out { color: var(--red); font-weight: 600; }
+  .actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+  .actions .btn { padding: 5px 10px; font-size: 13px; }
+
+  /* ---------- inventory ---------- */
+  dialog#inv { background: var(--panel); color: var(--text); border: 1px solid var(--line-2); border-radius: 12px; padding: 20px; width: min(860px, 96vw); }
+  dialog#inv::backdrop { background: rgba(0, 0, 0, .6); }
+  .inv-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .inv-head h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .inv-body { display: grid; grid-template-columns: auto 1fr; gap: 22px; margin-top: 14px; }
+  @media (max-width: 760px) { .inv-body { grid-template-columns: 1fr; } }
+  .inv-label { color: var(--muted); font-size: 12px; margin: 12px 0 6px; }
+  .slots { display: grid; grid-template-columns: repeat(9, 46px); gap: 4px; }
+  .slot { position: relative; width: 46px; height: 46px; background: #2a3038; border: 2px solid #3a424d; border-radius: 4px; padding: 0; cursor: pointer; display: grid; place-items: center; }
+  .slot:hover { border-color: var(--muted); }
+  .slot.sel { border-color: var(--grass); box-shadow: 0 0 0 2px rgba(108, 191, 67, .35); }
+  .slot.ench { background: #3a2f52; }
+  .slot img { width: 32px; height: 32px; image-rendering: pixelated; }
+  .slot .abbr { font-size: 10px; line-height: 1.1; color: var(--text); text-align: center; word-break: break-all; padding: 2px; }
+  .slot .hint { font-size: 9px; color: #5d6773; }
+  .slot .amt { position: absolute; right: 3px; bottom: 1px; font-size: 12px; font-weight: 700; text-shadow: 1px 1px 0 #000; }
+  .editor { background: var(--panel-2); border-radius: 10px; padding: 14px; align-self: start; }
+  .editor h3 { margin: 0 0 10px; font-size: 14px; }
+  .editor label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .editor label input { display: block; width: 100%; margin-top: 4px; }
+  .ench { margin-bottom: 6px; flex-wrap: nowrap; }
+  .ench input:first-child { flex: 1; min-width: 0; }
+  .ench input[type=number] { width: 70px; }
+
   pre { background: #0e1216; border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: 320px; overflow: auto; margin: 0; white-space: pre-wrap; font: 13px/1.6 ui-monospace, Consolas, monospace; color: #c9d1d9; }
   #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--line-2); border-left: 3px solid var(--grass); padding: 10px 16px; border-radius: 8px; display: none; z-index: 10; }
   #toast.error { border-left-color: var(--red); }
@@ -104,8 +132,6 @@
   </symbol>
   <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
-  <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9.5a2 2 0 0 0 0 4H15" stroke-linecap="round"/></symbol>
-  <symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9h16l-1 11H5L4 9zM8 9V7a4 4 0 0 1 8 0v2"/></symbol>
   <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
 </svg>
 
@@ -127,8 +153,6 @@
       <nav role="tablist" aria-label="Sections">
         <button role="tab" data-tab="players" aria-selected="true"><svg><use href="#i-users"/></svg>Joueurs</button>
         <button role="tab" data-tab="map"><svg><use href="#i-map"/></svg>Carte</button>
-        <button role="tab" data-tab="money"><svg><use href="#i-coin"/></svg>Argent</button>
-        <button role="tab" data-tab="shop"><svg><use href="#i-shop"/></svg>Shop</button>
         <button role="tab" data-tab="console"><svg><use href="#i-term"/></svg>Console</button>
       </nav>
       <button id="logout">Déconnexion</button>
@@ -140,15 +164,17 @@
       <div class="grid stats">
         <div class="stat"><span>En ligne</span><b id="statOnline">—</b></div>
         <div class="stat"><span>Joueurs inscrits</span><b id="statPlayers">—</b></div>
-        <div class="stat"><span>MAD en circulation</span><b id="statMoney" class="gold">—</b></div>
-        <div class="stat"><span>Objets dans le shop</span><b id="statShop">—</b></div>
+        <div class="stat"><span>Hardcore</span><b id="statHardcore" class="gold">—</b></div>
+        <div class="stat"><span>Éliminés</span><b id="statOut">—</b></div>
       </div>
       <div class="card">
-        <h2>En ligne <span class="count" id="onlineCount"></span></h2>
+        <h2>Joueurs <span class="count" id="playerCount"></span></h2>
+        <div class="row" style="margin-bottom:12px"><input id="playerSearch" placeholder="Chercher un joueur" aria-label="Chercher un joueur"></div>
         <table>
-          <thead><tr><th>Joueur</th><th>Position</th><th class="num">Morts</th><th class="num">Solde</th></tr></thead>
-          <tbody id="onlineRows"></tbody>
+          <thead><tr><th>Joueur</th><th>Position</th><th class="num">Morts</th><th class="num">Jokers</th><th></th></tr></thead>
+          <tbody id="playerRows"></tbody>
         </table>
+        <p class="muted">Vider l'inventaire d'un joueur hors ligne se fait à sa prochaine connexion. Remettre les morts à 0 rend aussi les jokers et ramène un éliminé au spawn.</p>
       </div>
     </section>
 
@@ -167,43 +193,8 @@
         <div class="card">
           <h2>Joueurs sur la carte</h2>
           <div class="player-list" id="mapPlayers"></div>
-          <p class="muted" style="margin-top:12px">La carte se remplit là où les joueurs passent (zones chargées), et se met à jour toute seule.</p>
+          <p class="muted" style="margin-top:12px">Clique sur un joueur (ici ou sur la carte) pour voir et modifier son inventaire. La carte se remplit là où les joueurs passent et se met à jour toute seule.</p>
         </div>
-      </div>
-    </section>
-
-    <section id="money" role="tabpanel">
-      <div class="card">
-        <h2>Soldes <span class="count" id="moneyCount"></span></h2>
-        <div class="row" style="margin-bottom:12px"><input id="moneySearch" placeholder="Chercher un joueur" aria-label="Chercher un joueur"></div>
-        <table>
-          <thead><tr><th>Joueur</th><th class="num">Solde</th><th>Modifier</th></tr></thead>
-          <tbody id="moneyRows"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="shop" role="tabpanel">
-      <div class="card">
-        <div class="row" style="margin-bottom:14px; justify-content:space-between">
-          <select id="sectionPick" aria-label="Section du shop">
-            <option value="vente">Prix de vente (ce que /shop paie)</option>
-            <option value="boutique">Divers (objets en vente)</option>
-            <option value="achat">Prix d'achat fixes (blocs, minerais, nourriture)</option>
-            <option value="spawners">Spawners</option>
-          </select>
-          <input id="priceSearch" placeholder="Filtrer" aria-label="Filtrer les objets">
-        </div>
-        <form id="addForm" class="row" style="margin-bottom:14px; padding:12px; background:var(--panel-2); border-radius:8px">
-          <input id="addKey" placeholder="Nom Minecraft (ex : DIAMOND, BLAZE)" required pattern="[A-Za-z0-9_]+" aria-label="Nom de l'objet ou du mob" style="flex:1; min-width:200px">
-          <input id="addPrice" class="price" type="number" min="0" step="1" placeholder="Prix" required aria-label="Prix">
-          <button class="btn">Ajouter / modifier</button>
-        </form>
-        <table>
-          <thead><tr><th>Objet</th><th class="num">Prix (MAD)</th><th></th></tr></thead>
-          <tbody id="priceRows"></tbody>
-        </table>
-        <p class="muted">Mettre 0 retire l'objet. Les changements arrivent en jeu en quelques secondes.</p>
       </div>
     </section>
 
@@ -223,6 +214,39 @@
     </section>
   </main>
 </div>
+<dialog id="inv" aria-labelledby="invTitle">
+  <div class="inv-head">
+    <h2 id="invTitle"></h2>
+    <div class="row">
+      <button class="btn danger" id="invClear">Vider tout</button>
+      <button class="btn ghost" id="invClose">Fermer</button>
+    </div>
+  </div>
+  <p id="invNote" class="muted" style="margin:8px 0 0"></p>
+  <div class="inv-body">
+    <div>
+      <div class="inv-label">Armure · main gauche</div><div class="slots" id="slotsArmor"></div>
+      <div class="inv-label">Inventaire</div><div class="slots" id="slotsMain"></div>
+      <div class="inv-label">Barre rapide</div><div class="slots" id="slotsHotbar"></div>
+    </div>
+    <form id="editor" class="editor">
+      <h3 id="edTitle">Clique sur une case</h3>
+      <div id="edFields" hidden>
+        <label>Objet (nom Minecraft)<input id="edType" placeholder="diamond_sword" autocomplete="off" spellcheck="false"></label>
+        <label>Quantité<input id="edAmount" type="number" min="1" max="99" value="1"></label>
+        <div class="inv-label">Enchantements</div>
+        <div id="edEnchants"></div>
+        <button type="button" class="btn ghost" id="edAddEnchant" style="margin-bottom:12px">+ Enchantement</button>
+        <div class="row">
+          <button class="btn">Enregistrer</button>
+          <button type="button" class="btn danger" id="edRemove">Enlever l'objet</button>
+        </div>
+        <p class="muted">Arrive en jeu en ~5 s. Si l'objet reste le même, son nom et sa durabilité sont gardés.</p>
+      </div>
+    </form>
+  </div>
+</dialog>
+<datalist id="enchantList"></datalist>
 <div id="toast" role="status"></div>
 
 <script>
@@ -264,7 +288,7 @@ function logout(message) {
 async function refresh() {
   if (!password) return;
   try {
-    const data = await api("/api/state");
+    const data = await api("/api/state" + (watching ? `?watch=${watching.uuid}` : ""));
     state = data.state;
     render(data.pending);
   } catch (e) {
@@ -285,51 +309,167 @@ function render(pending) {
   setStatus(online, state ? (online ? "Serveur connecté" : `Hors ligne depuis ${Math.max(1, Math.round(age / 60))} min`) : "Serveur jamais connecté");
   if (!state) return;
 
-  const total = state.balances.reduce((s, p) => s + p.balance, 0);
-  const shopCount = Object.values(state.prices || {}).reduce((s, sec) => s + Object.values(sec).filter((v) => v > 0).length, 0);
+  const players = allPlayers(), hc = state.hardcore || {};
   $("statOnline").textContent = state.online.length;
-  $("statPlayers").textContent = state.balances.length;
-  $("statMoney").textContent = fmt(total);
-  $("statShop").textContent = shopCount;
-  $("onlineCount").textContent = state.online.length ? `· ${state.online.length}` : "";
-
-  $("onlineRows").innerHTML = state.online.length ? state.online.map((p) => `<tr>
-      <td><div class="who">${avatar(p.name)}${esc(p.name)}</div></td>
-      <td class="coords">${p.world ? `${esc(p.world)} · ${p.x}, ${p.y}, ${p.z}` : "—"}</td>
-      <td class="num">${p.deaths}</td><td class="num mad">${fmt(p.balance)}</td></tr>`).join("")
-    : `<tr><td colspan="4" class="empty">Personne en ligne pour le moment</td></tr>`;
-
-  if (!editing("moneyRows")) {
-    const q = $("moneySearch").value.trim().toLowerCase();
-    const list = state.balances.filter((p) => p.name.toLowerCase().includes(q)).sort((a, b) => b.balance - a.balance);
-    $("moneyCount").textContent = `· ${state.balances.length}`;
-    $("moneyRows").innerHTML = list.length ? list.map((p) => `<tr>
-      <td><div class="who">${avatar(p.name)}${esc(p.name)}</div></td><td class="num mad">${fmt(p.balance)}</td>
-      <td><form class="row coins" data-uuid="${esc(p.uuid)}" data-name="${esc(p.name)}">
-        <select aria-label="Opération pour ${esc(p.name)}"><option value="add">Donner</option><option value="take">Retirer</option><option value="set">Mettre à</option></select>
-        <input class="price" type="number" min="0" step="1" required aria-label="Montant pour ${esc(p.name)}">
-        <button class="btn ghost">OK</button></form></td></tr>`).join("")
-      : `<tr><td colspan="3" class="empty">Aucun joueur</td></tr>`;
-  }
-
-  if (!editing("priceRows")) {
-    const q = $("priceSearch").value.trim().toUpperCase();
-    const prices = Object.entries(state.prices?.[$("sectionPick").value] || {})
-      .filter(([k, v]) => v > 0 && k.includes(q)).sort(([a], [b]) => a.localeCompare(b));
-    $("priceRows").innerHTML = prices.length ? prices.map(([key, value]) => `<tr>
-      <td>${esc(key.toLowerCase().replace(/_/g, " "))} <span class="muted">${esc(key)}</span></td>
-      <td class="num"><form class="row price-edit" data-key="${esc(key)}" style="justify-content:flex-end">
-        <input class="price" type="number" min="0" step="1" value="${value}" required aria-label="Prix de ${esc(key)}">
-        <button class="btn ghost">OK</button></form></td>
-      <td class="num"><button class="btn danger remove" data-key="${esc(key)}">Retirer</button></td></tr>`).join("")
-      : `<tr><td colspan="3" class="empty">Rien ici</td></tr>`;
-  }
+  $("statPlayers").textContent = players.length;
+  $("statHardcore").textContent = hc.on ? `${hc.jokers} jokers` : "désactivé";
+  $("statOut").textContent = hc.on ? players.filter((p) => p.left < 0).length : "—";
+  $("playerCount").textContent = `· ${players.length}`;
+  const q = $("playerSearch").value.trim().toLowerCase();
+  const list = players.filter((p) => p.name.toLowerCase().includes(q));
+  $("playerRows").innerHTML = list.length ? list.map((p) => `<tr>
+      <td><div class="who">${avatar(p.name)}${esc(p.name)}<span class="dot ${p.online ? "on" : ""}" title="${p.online ? "En ligne" : "Hors ligne"}"></span></div></td>
+      <td class="coords">${p.online ? `${esc(p.world)} · ${p.x}, ${p.y}, ${p.z}` : "hors ligne"}</td>
+      <td class="num">${p.deaths ?? 0}</td><td class="num">${jokers(p)}</td>
+      <td><div class="actions" data-uuid="${esc(p.uuid)}">
+        <button class="btn ghost" data-act="inv" ${p.online ? "" : "disabled title=\"Visible quand le joueur est connecté\""}>Inventaire</button>
+        <button class="btn ghost" data-act="deaths">Morts à 0</button>
+        <button class="btn danger" data-act="clear">Vider l'inventaire</button></div></td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">Aucun joueur</td></tr>`;
 
   $("log").textContent = (state.log || []).slice().reverse().join("\n") || "Rien pour l'instant.";
   $("pending").textContent = pending.length ? `· ${pending.length} en attente du serveur` : "";
   updateWorlds();
   drawMap();
+  if ($("inv").open) renderInventory(pending);
 }
+
+/** Everyone who joined once, with live data for those online. */
+function allPlayers() {
+  const online = new Map(state.online.map((p) => [p.uuid, { ...p, online: true }]));
+  const list = (state.players || []).map((p) => online.get(p.uuid) ? { ...p, ...online.get(p.uuid) } : p);
+  for (const p of online.values()) if (!list.some((o) => o.uuid === p.uuid)) list.push(p);
+  return list.sort((a, b) => (b.online === true) - (a.online === true) || a.name.localeCompare(b.name));
+}
+
+function jokers(p) {
+  if (!state.hardcore?.on) return "—";
+  return p.left < 0 ? `<span class="out">éliminé</span>` : `${p.left} / ${state.hardcore.jokers}`;
+}
+
+// ---------- inventory ----------
+const ENCHANTS = { protection: "Protection", fire_protection: "Protection contre le feu", feather_falling: "Chute amortie", blast_protection: "Protection contre les explosions",
+  projectile_protection: "Protection contre les projectiles", respiration: "Apnée", aqua_affinity: "Affinité aquatique", thorns: "Épines", depth_strider: "Agilité aquatique",
+  frost_walker: "Semelles givrantes", soul_speed: "Agilité des âmes", swift_sneak: "Furtivité rapide", sharpness: "Tranchant", smite: "Châtiment", bane_of_arthropods: "Fléau des arthropodes",
+  knockback: "Recul", fire_aspect: "Aura de feu", looting: "Butin", sweeping_edge: "Affilage", efficiency: "Efficacité", silk_touch: "Toucher de soie", unbreaking: "Solidité",
+  fortune: "Fortune", power: "Puissance", punch: "Frappe", flame: "Flamme", infinity: "Infinité", luck_of_the_sea: "Chance de la mer", lure: "Appât", loyalty: "Loyauté",
+  impaling: "Empalement", riptide: "Impulsion", channeling: "Canalisation", multishot: "Tir multiple", quick_charge: "Charge rapide", piercing: "Perforation",
+  density: "Densité", breach: "Brèche", wind_burst: "Rafale", lunge: "Fente", mending: "Raccommodage", binding_curse: "Malédiction du lien éternel", vanishing_curse: "Malédiction de disparition" };
+$("enchantList").innerHTML = Object.entries(ENCHANTS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+const SLOT_NAMES = { 36: "Bottes", 37: "Jambières", 38: "Plastron", 39: "Casque", 40: "Main gauche" };
+const slotName = (n) => SLOT_NAMES[n] || (n < 9 ? `Barre rapide ${n + 1}` : `Inventaire ${n - 8}`);
+const TEXTURES = "https://assets.mcasset.cloud/1.21.11/assets/minecraft/textures/";
+let watching = null, selected = null, lastInv = "";
+
+function openInventory(p) {
+  watching = { uuid: p.uuid, name: p.name }; selected = null; lastInv = "";
+  $("invTitle").innerHTML = `${avatar(p.name)}Inventaire de ${esc(p.name)}`;
+  $("edTitle").textContent = "Clique sur une case"; $("edFields").hidden = true;
+  ["slotsArmor", "slotsMain", "slotsHotbar"].forEach((id) => ($(id).innerHTML = ""));
+  $("inv").showModal();
+  renderInventory([]);
+  refresh();
+}
+
+function currentItems() {
+  const inv = state?.inventory;
+  return inv && inv.uuid === watching?.uuid ? new Map(inv.items.map((i) => [i.slot, i])) : null;
+}
+
+/** Item texture, then block texture, then its name as text. */
+window.nextImg = (img) => {
+  if (!img.dataset.block) { img.dataset.block = 1; img.src = TEXTURES + "block/" + img.dataset.type + ".png"; return; }
+  img.outerHTML = `<span class="abbr">${esc(img.dataset.type.replace(/_/g, " "))}</span>`;
+};
+
+function slotHtml(n, items) {
+  const item = items.get(n), enchanted = item && Object.keys(item.enchants || {}).length;
+  const title = item ? `${slotName(n)} : ${item.type} x${item.amount}${enchanted ? " — " + Object.entries(item.enchants).map(([k, v]) => `${ENCHANTS[k] || k} ${v}`).join(", ") : ""}` : `${slotName(n)} : vide`;
+  return `<button type="button" class="slot ${n === selected ? "sel" : ""} ${enchanted ? "ench" : ""}" data-slot="${n}" title="${esc(title)}" aria-label="${esc(title)}">${item
+    ? `<img alt="" data-type="${esc(item.type)}" src="${TEXTURES}item/${esc(item.type)}.png" onerror="nextImg(this)">${item.amount > 1 ? `<span class="amt">${item.amount}</span>` : ""}`
+    : SLOT_NAMES[n] ? `<span class="hint">${SLOT_NAMES[n]}</span>` : ""}</button>`;
+}
+
+function renderInventory(pending) {
+  const p = allPlayers().find((o) => o.uuid === watching?.uuid);
+  const items = currentItems();
+  const waiting = (pending || []).filter((a) => a.uuid === watching?.uuid).length;
+  $("invNote").textContent = !p?.online ? "Hors ligne : l'inventaire se voit et se modifie quand le joueur est connecté."
+    : !items ? "Chargement… (quelques secondes)" : waiting ? `${waiting} modification(s) en route vers le serveur…` : "À jour.";
+  if (!items) return;
+  const key = JSON.stringify([...items.values()]) + selected;
+  if (key === lastInv) return;
+  lastInv = key;
+  $("slotsArmor").innerHTML = [39, 38, 37, 36, 40].map((n) => slotHtml(n, items)).join("");
+  $("slotsMain").innerHTML = Array.from({ length: 27 }, (_, i) => slotHtml(i + 9, items)).join("");
+  $("slotsHotbar").innerHTML = Array.from({ length: 9 }, (_, i) => slotHtml(i, items)).join("");
+}
+
+function enchantRow(key = "", level = 1) {
+  const row = document.createElement("div");
+  row.className = "row ench";
+  row.innerHTML = `<input list="enchantList" value="${esc(key)}" placeholder="sharpness" aria-label="Enchantement" spellcheck="false">
+    <input type="number" min="1" max="255" value="${level}" aria-label="Niveau"><button type="button" class="btn ghost" aria-label="Retirer l'enchantement">×</button>`;
+  row.querySelector("button").addEventListener("click", () => row.remove());
+  $("edEnchants").append(row);
+}
+
+$("inv").addEventListener("click", (e) => {
+  const slot = e.target.closest(".slot");
+  if (!slot) return;
+  selected = Number(slot.dataset.slot);
+  const item = currentItems()?.get(selected);
+  $("edTitle").textContent = slotName(selected);
+  $("edFields").hidden = false;
+  $("edType").value = item?.type || "";
+  $("edAmount").value = item?.amount || 1;
+  $("edEnchants").innerHTML = "";
+  Object.entries(item?.enchants || {}).forEach(([k, v]) => enchantRow(k, v));
+  $("edRemove").hidden = !item;
+  lastInv = ""; renderInventory();
+  $("edType").focus();
+});
+$("edAddEnchant").addEventListener("click", () => enchantRow());
+$("editor").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (selected === null || !watching) return;
+  const item = $("edType").value.trim().toLowerCase().replace(/^minecraft:/, "").replace(/ /g, "_");
+  if (!item) return toast("Écris le nom de l'objet (ex : diamond_sword)", true);
+  const enchants = {};
+  for (const row of $("edEnchants").children) {
+    const [k, v] = row.querySelectorAll("input");
+    if (k.value.trim()) enchants[k.value.trim().toLowerCase()] = Number(v.value);
+  }
+  act({ type: "item", uuid: watching.uuid, name: watching.name, slot: selected, item, amount: Number($("edAmount").value), enchants },
+    `${watching.name} : ${slotName(selected)} = ${item}`);
+});
+$("edRemove").addEventListener("click", () => {
+  if (selected === null || !watching) return;
+  act({ type: "item", uuid: watching.uuid, name: watching.name, slot: selected, item: "" }, `${watching.name} : ${slotName(selected)} vidée`);
+  $("edFields").hidden = true;
+});
+$("invClear").addEventListener("click", () => watching && clearInventory(watching));
+$("invClose").addEventListener("click", () => $("inv").close());
+$("inv").addEventListener("close", () => { watching = null; });
+
+function clearInventory(p) {
+  if (confirm(`Vider TOUT l'inventaire de ${p.name} (armure et main gauche comprises) ? Impossible d'annuler.`)) {
+    act({ type: "clear", uuid: p.uuid, name: p.name }, `Inventaire de ${p.name} vidé`);
+  }
+}
+
+$("playerRows").addEventListener("click", (e) => {
+  const button = e.target.closest("button[data-act]");
+  if (!button) return;
+  const p = allPlayers().find((o) => o.uuid === button.parentElement.dataset.uuid);
+  if (!p) return;
+  if (button.dataset.act === "inv") openInventory(p);
+  else if (button.dataset.act === "clear") clearInventory(p);
+  else if (confirm(`Remettre les morts de ${p.name} à 0 ?${state.hardcore?.on ? " Ses jokers reviennent." : ""}`)) {
+    act({ type: "deaths", uuid: p.uuid, name: p.name }, `Morts de ${p.name} remises à 0`);
+  }
+});
+$("playerSearch").addEventListener("input", () => render([]));
 
 // ---------- live map ----------
 const map = { world: null, image: null, originX: 0, originZ: 0, x: 0, z: 0, scale: 1, centered: false, loadedAt: 0 };
@@ -423,7 +563,8 @@ function zoom(factor, cx = canvas.clientWidth / 2, cz = canvas.clientHeight / 2)
 }
 
 let drag = null;
-canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, z: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add("dragging"); });
+let pressed = null;
+canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, z: e.clientY }; pressed = { ...drag }; canvas.setPointerCapture(e.pointerId); canvas.classList.add("dragging"); });
 canvas.addEventListener("pointermove", (e) => {
   const r = canvas.getBoundingClientRect();
   const bx = Math.round((e.clientX - r.left - r.width / 2) / map.scale + map.x), bz = Math.round((e.clientY - r.top - r.height / 2) / map.scale + map.z);
@@ -432,7 +573,15 @@ canvas.addEventListener("pointermove", (e) => {
   map.x -= (e.clientX - drag.x) / map.scale; map.z -= (e.clientY - drag.z) / map.scale;
   drag = { x: e.clientX, z: e.clientY }; drawMap();
 });
-canvas.addEventListener("pointerup", () => { drag = null; canvas.classList.remove("dragging"); });
+canvas.addEventListener("pointerup", (e) => {
+  drag = null; canvas.classList.remove("dragging");
+  if (!pressed || Math.hypot(e.clientX - pressed.x, e.clientY - pressed.z) > 4) return;
+  // A click, not a drag: open the inventory of the player under the mouse.
+  const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, mz = e.clientY - r.top;
+  const hit = (state?.online || []).find((p) => p.world === map.world
+    && Math.hypot((p.x - map.x) * map.scale + r.width / 2 - mx, (p.z - map.z) * map.scale + r.height / 2 - mz) < 12);
+  if (hit) openInventory(hit);
+});
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); const r = canvas.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 $("zoomIn").addEventListener("click", () => zoom(1.5));
 $("zoomOut").addEventListener("click", () => zoom(1 / 1.5));
@@ -443,7 +592,7 @@ window.addEventListener("resize", drawMap);
 function renderMapPlayers() {
   const players = state?.online || [];
   $("mapPlayers").innerHTML = players.length ? players.map((p) => `<button data-name="${esc(p.name)}">${avatar(p.name)}
-      <span>${esc(p.name)}<br><span class="coords">${esc(p.world)} · ${p.x}, ${p.z}</span></span></button>`).join("")
+      <span>${esc(p.name)}<br><span class="coords">${esc(p.world)} · ${p.x}, ${p.z}${state.hardcore?.on ? ` · ${p.left < 0 ? "éliminé" : p.left + " joker(s)"}` : ""}</span></span></button>`).join("")
     : `<p class="empty">Personne en ligne</p>`;
 }
 $("mapPlayers").addEventListener("click", (e) => {
@@ -451,6 +600,7 @@ $("mapPlayers").addEventListener("click", (e) => {
   if (!p) return;
   if (p.world !== map.world) { map.world = p.world; $("worldPick").value = p.world; loadTiles(); }
   map.x = p.x; map.z = p.z; map.scale = Math.max(map.scale, 2); drawMap();
+  openInventory(p);
 });
 
 // ---------- events ----------
@@ -470,38 +620,6 @@ document.querySelectorAll("[role=tab]").forEach((tab) => tab.addEventListener("c
   document.querySelectorAll("[role=tabpanel]").forEach((s) => s.classList.toggle("shown", s.id === tab.dataset.tab));
   if (tab.dataset.tab === "map") { renderMapPlayers(); drawMap(); if (Date.now() - map.loadedAt > 30000) loadTiles(); }
 }));
-
-$("sectionPick").addEventListener("change", () => refresh());
-$("priceSearch").addEventListener("input", () => render([]));
-$("moneySearch").addEventListener("input", () => render([]));
-
-document.addEventListener("submit", (e) => {
-  const form = e.target;
-  if (form.classList.contains("coins")) {
-    e.preventDefault();
-    const mode = form.querySelector("select").value, amount = Number(form.querySelector("input").value);
-    const words = { add: "reçoit", take: "perd", set: "passe à" };
-    act({ type: "coins", uuid: form.dataset.uuid, name: form.dataset.name, mode, amount }, `${form.dataset.name} ${words[mode]} ${fmt(amount)} MAD`);
-    form.reset(); form.querySelector("input").blur();
-  } else if (form.classList.contains("price-edit")) {
-    e.preventDefault();
-    const price = Number(form.querySelector("input").value);
-    act({ type: "price", section: $("sectionPick").value, key: form.dataset.key, price }, `${form.dataset.key} : ${fmt(price)} MAD`);
-    form.querySelector("input").blur();
-  }
-});
-
-$("priceRows").addEventListener("click", (e) => {
-  const key = e.target.closest(".remove")?.dataset.key;
-  if (key && confirm(`Retirer ${key} ?`)) act({ type: "price", section: $("sectionPick").value, key, price: 0 }, `${key} retiré`);
-});
-
-$("addForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const key = $("addKey").value.trim().toUpperCase(), price = Number($("addPrice").value);
-  act({ type: "price", section: $("sectionPick").value, key, price }, `${key} : ${fmt(price)} MAD`);
-  e.target.reset();
-});
 
 $("commandForm").addEventListener("submit", (e) => {
   e.preventDefault();

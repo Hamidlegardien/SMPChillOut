@@ -63,17 +63,18 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 
 Épée : Tranchant, Butin, Affilage, Aura de feu. Pioche : Efficacité, Fortune. Hache : Efficacité, Tranchant. Pelle : Efficacité. Toutes : Solidité, Raccommodage.
 
-**Économie (MAD)**
-- `/coins` : ton solde. `/coins <joueur>` : le solde d'un joueur. `/coins payer <joueur> <montant>` : payer quelqu'un.
-- `/coins donner|retirer <joueur> <montant>` (op).
-- `/shop` : **Vendre** (dépose tes récoltes, butins de monstres, bois et minerais puis clique sur l'émeraude ; ce qui ne se vend pas t'est rendu), **Prix** (ce que rapporte chaque objet), **Blocs** (tous les blocs du jeu ; clic x1, Shift + clic x64), **Nourriture** (toute la nourriture du jeu), **Minerais** (charbon, fer, or, diamant, netherite... en minerai, lingot et bloc), **Livres enchantés** (tous les enchantements au niveau max, Shift + clic), **Spawners** (cochon, zombie, blaze, enderman, golem de fer... de 50 000 à 500 000 MAD, Shift + clic pour acheter). Tous les prix sont dans `prix.yml`.
-- `/shop panel` (op) : modifier les prix en jeu (vente, Divers, prix d'achat fixes, spawners). Clic sur un objet puis tape le prix dans le chat ; clic sur un objet de ton inventaire pour l'ajouter ; Shift + clic droit pour le retirer. La catégorie **Divers** du /shop (tige de breeze, charge de vent...) contient les objets ajoutés ici.
-- **Panel web** (Vercel, dossier `web/`) : joueurs en ligne, carte live (terrain + joueurs), soldes (donner/retirer/mettre), prix du shop, commandes console. Le plugin se connecte au site toutes les 5 s (rien à ouvrir sur le serveur). Réglages : `panel-web` dans config.yml, `PANEL_PASSWORD` et `PLUGIN_SECRET` sur Vercel, et une base Redis (onglet Storage, offre gratuite) branchée au projet.
-- `/daily` : MAD une fois par jour (`daily.montant` dans config.yml).
-- `/quetes` : 3 quêtes du jour (miner, tuer, pêcher...), payées en MAD dès qu'elles sont finies. Liste dans config.yml.
-- `/trade <joueur>` : échange d'objets, de MAD et de niveaux d'XP. L'autre accepte en cliquant [Accepter] ; chacun clique sur ses objets pour les mettre, règle ses MAD et son XP, puis « Prêt ». Tout changement enlève les « Prêt ». Fermer le menu ou partir annule et rend tout.
-- `/orders` : ordres d'achat. `/orders creer <objet> <quantité> <prix par objet>` retire la somme tout de suite ; n'importe qui livre depuis `/orders` et est payé aussitôt ; l'acheteur récupère ses objets (ou annule et est remboursé) dans `/orders mes`.
-- Tous les prix se modifient dans `plugins/SMPChillOut/prix.yml`, pris en compte à la prochaine ouverture du shop.
+**Hardcore à jokers**
+- Chaque joueur a 3 jokers (`hardcore.jokers` dans config.yml) : il peut mourir 3 fois, la 4e mort le met en spectateur. Il voit ses jokers à droite de l'écran. Les morts comptent à partir de l'activation (`hardcore.actif`), elles sont dans `hardcore.yml`.
+- Remettre ses morts à 0 depuis le panel web lui rend ses jokers et le ramène au spawn en survie (tout de suite, ou à sa prochaine connexion).
+
+**Panel web** (Vercel, dossier `web/`)
+- Joueurs : en ligne ou non, position, morts, jokers ; **Vider l'inventaire** (tout, armure et main gauche comprises ; hors ligne : fait à sa connexion) et **Morts à 0**.
+- Carte live (terrain + joueurs) : clic sur un joueur pour voir son **inventaire** et le modifier case par case : changer l'objet, la quantité, ajouter/retirer des enchantements (niveaux jusqu'à 255), enlever l'objet.
+- Console : commandes serveur.
+- Le plugin se connecte au site toutes les 5 s (rien à ouvrir sur le serveur). Réglages : `panel-web` dans config.yml, `PANEL_PASSWORD` et `PLUGIN_SECRET` sur Vercel, et une base Redis (onglet Storage, offre gratuite) branchée au projet.
+
+**Échanges**
+- `/trade <joueur>` : échange d'objets et de niveaux d'XP. L'autre accepte en cliquant [Accepter] ; chacun clique sur ses objets pour les mettre, règle son XP, puis « Prêt ». Tout changement enlève les « Prêt ». Fermer le menu ou partir annule et rend tout.
 
 **Spawners**
 - Casser un spawner avec Toucher de soie le donne (avec son mob).
@@ -86,7 +87,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - `/unregister <joueur>` (op) : supprime le compte d'un joueur qui a oublié son mot de passe.
 
 **Barre de droite et Tab**
-- À droite : nom du serveur, ton pseudo, tes MAD, le nombre de joueurs connectés et leurs pseudos, l'IP. En haut et en bas de la liste Tab : la photo `plugins/SMPChillOut/tab.jpg` (remplace-la par la tienne, elle se met à jour toute seule ; nette pour les joueurs qui acceptent le petit pack proposé à la connexion, téléchargé depuis le lien intégré au plugin (https://smpchillout-pack.vercel.app/tab-pack.zip, le dossier `pack/` du dépôt), ou depuis `pack-photo.url` de `config.yml` pour ta propre photo ; sans le pack, pas de photo), le nom, les joueurs, l'IP. Chaque joueur a sa tête et son nombre de morts (☠) dans la liste.
+- À droite : nom du serveur, ton pseudo, tes jokers, le nombre de joueurs connectés et leurs pseudos, l'IP. En haut et en bas de la liste Tab : la photo `plugins/SMPChillOut/tab.jpg` (remplace-la par la tienne, elle se met à jour toute seule ; nette pour les joueurs qui acceptent le petit pack proposé à la connexion, téléchargé depuis le lien intégré au plugin (https://smpchillout-pack.vercel.app/tab-pack.zip, le dossier `pack/` du dépôt), ou depuis `pack-photo.url` de `config.yml` pour ta propre photo ; sans le pack, pas de photo), le nom, les joueurs, l'IP. Chaque joueur a sa tête et son nombre de morts (☠) dans la liste.
 - Nom et IP dans `plugins/SMPChillOut/serveur.yml` (créé à l'installation, couleurs avec `&`), mis à jour dans la seconde.
 
 **JEI**
@@ -128,7 +129,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 | `smpchillout.setspawn` | op |
 | `smpchillout.sit`, `.shulker`, `.harvest`, `.treecapitator`, `.craft` | tout le monde |
 | `smpchillout.treecapitator.admin`, `.item`, `.spawn.admin` | op |
-| `smpchillout.coins.admin` (donner/retirer des MAD, oeufs sur spawners) | op |
+| `smpchillout.spawners.admin` (oeufs sur spawners) | op |
 | `smpchillout.auth.admin` (`/unregister`) | op |
 
 ## Compiler

@@ -15,7 +15,8 @@ function tileCommands(tiles) {
 
 /**
  * Called by the plugin every few seconds (the server cannot be reached from outside, so it comes to us).
- * Body: { state: {...}, done: [action ids already applied] }. Answer: { actions: [pending actions] }.
+ * Body: { state: {...}, done: [action ids already applied] }. Answer: { actions: [pending actions], watch: uuid or null }
+ * (watch = the player whose inventory is open on the web page, so the plugin sends only that one).
  */
 export default handle(async (req, res) => {
   if (req.method !== "POST") return send(res, 405, { error: "POST" });
@@ -28,7 +29,7 @@ export default handle(async (req, res) => {
   const commands = raw.filter((r) => doneIds.has(JSON.parse(r).id)).map((r) => ["LREM", "actions", "1", r]);
   if (state && typeof state === "object") commands.push(["SET", "state", JSON.stringify({ ...state, seen: Date.now() })]);
   commands.push(...tileCommands(req.body?.tiles));
-  commands.push(["LRANGE", "actions", "0", "-1"]);
+  commands.push(["LRANGE", "actions", "0", "-1"], ["GET", "watch"]);
   const results = await redis(...commands);
-  send(res, 200, { actions: results[results.length - 1].map((r) => JSON.parse(r)) });
+  send(res, 200, { actions: results[results.length - 2].map((r) => JSON.parse(r)), watch: results[results.length - 1] });
 });

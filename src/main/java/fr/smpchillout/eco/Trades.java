@@ -20,7 +20,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,7 +28,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * /trade <joueur>: a two-sided exchange menu for items, MAD and XP levels. Offered items leave the inventory and are
+ * /trade <joueur>: a two-sided exchange menu for items and XP levels. Offered items leave the inventory and are
  * held by the trade; any change cancels both "Prêt"; the exchange happens when both are ready. Closing the menu,
  * leaving, or dying in the middle gives everything back.
  */
@@ -37,7 +36,7 @@ public final class Trades implements Listener, TabExecutor {
 
     private static final long REQUEST_MS = 60_000;
     private static final int MAX_ITEMS = 16; // 4x4 on each side
-    private static final int MY_COINS = 45, MY_XP = 46, READY = 48, THEIR_READY = 50, THEIR_COINS = 52, THEIR_XP = 53;
+    private static final int MY_XP = 46, READY = 48, THEIR_READY = 50, THEIR_XP = 52;
 
     private record Request(UUID from, long expires) {
     }
@@ -45,7 +44,6 @@ public final class Trades implements Listener, TabExecutor {
     private final class Trade {
         final Player[] players;
         final List<List<ItemStack>> items = List.of(new ArrayList<>(), new ArrayList<>());
-        final long[] coins = new long[2];
         final int[] levels = new int[2];
         final boolean[] ready = new boolean[2];
         final View[] views = new View[2];
@@ -85,8 +83,6 @@ public final class Trades implements Listener, TabExecutor {
                 inventory.setItem(slot(k, false), k < trade.items.get(me).size() ? trade.items.get(me).get(k) : null);
                 inventory.setItem(slot(k, true), k < trade.items.get(them).size() ? trade.items.get(them).get(k) : null);
             }
-            inventory.setItem(MY_COINS, Items.icon(Material.SUNFLOWER, "Tu donnes " + Coins.format(trade.coins[me]), NamedTextColor.GOLD,
-                    "Clic gauche : +100   Clic droit : -100", "Avec Shift : +10 000 / -10 000"));
             inventory.setItem(MY_XP, Items.icon(Material.EXPERIENCE_BOTTLE, "Tu donnes " + trade.levels[me] + " niveau(x) d'XP", NamedTextColor.GREEN,
                     "Clic gauche : +1   Clic droit : -1", "Avec Shift : +10 / -10"));
             inventory.setItem(READY, trade.ready[me]
@@ -96,7 +92,6 @@ public final class Trades implements Listener, TabExecutor {
             inventory.setItem(THEIR_READY, trade.ready[them]
                     ? Items.icon(Material.LIME_CONCRETE, trade.players[them].getName() + " est prêt", NamedTextColor.GREEN)
                     : Items.icon(Material.RED_CONCRETE, trade.players[them].getName() + " n'est pas prêt", NamedTextColor.RED));
-            inventory.setItem(THEIR_COINS, Items.icon(Material.SUNFLOWER, "Il donne " + Coins.format(trade.coins[them]), NamedTextColor.GOLD));
             inventory.setItem(THEIR_XP, Items.icon(Material.EXPERIENCE_BOTTLE, "Il donne " + trade.levels[them] + " niveau(x) d'XP", NamedTextColor.GREEN));
         }
 
@@ -111,13 +106,8 @@ public final class Trades implements Listener, TabExecutor {
         return (k / 4) * 9 + k % 4 + (theirs ? 5 : 0);
     }
 
-    private final Coins coins;
     private final Map<UUID, Request> requests = new HashMap<>(); // target -> request
     private final Map<UUID, Trade> trades = new HashMap<>();
-
-    public Trades(JavaPlugin plugin, Coins coins) {
-        this.coins = coins;
-    }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -187,12 +177,6 @@ public final class Trades implements Listener, TabExecutor {
         boolean shift = event.isShiftClick();
         int sign = event.isLeftClick() ? 1 : event.isRightClick() ? -1 : 0;
         switch (slot) {
-            case MY_COINS -> {
-                long wanted = Math.max(0, Math.min(coins.balance(player.getUniqueId()), trade.coins[me] + sign * (shift ? 10_000L : 100L)));
-                if (wanted == trade.coins[me]) return;
-                trade.coins[me] = wanted;
-                trade.changed();
-            }
             case MY_XP -> {
                 int wanted = Math.max(0, Math.min(player.getLevel(), trade.levels[me] + sign * (shift ? 10 : 1)));
                 if (wanted == trade.levels[me]) return;
@@ -217,20 +201,18 @@ public final class Trades implements Listener, TabExecutor {
     }
 
     private void finish(Trade trade) {
-        // Balances and levels may have changed since they were offered.
+        // Levels may have changed since they were offered.
         for (int i = 0; i < 2; i++) {
             Player p = trade.players[i];
-            if (coins.balance(p.getUniqueId()) < trade.coins[i] || p.getLevel() < trade.levels[i]) {
-                for (Player each : trade.players) error(each, p.getName() + " n'a plus assez de MAD ou d'XP. Change l'offre.");
+            if (p.getLevel() < trade.levels[i]) {
+                for (Player each : trade.players) error(each, p.getName() + " n'a plus assez d'XP. Change l'offre.");
                 trade.changed();
                 return;
             }
         }
         end(trade); // before closing the menus, so their close does not cancel
-        for (int i = 0; i < 2; i++) coins.take(trade.players[i].getUniqueId(), trade.coins[i]);
         for (int i = 0; i < 2; i++) {
             Player p = trade.players[i], other = trade.players[1 - i];
-            coins.add(other.getUniqueId(), trade.coins[i]);
             p.setLevel(p.getLevel() - trade.levels[i]);
             other.giveExpLevels(trade.levels[i]);
             trade.items.get(i).forEach(item -> give(other, item));

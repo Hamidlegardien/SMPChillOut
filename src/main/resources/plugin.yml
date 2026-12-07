@@ -2,31 +2,15 @@ name: SMPChillOut
 version: '${version}'
 main: fr.smpchillout.SMPChillOut
 api-version: '1.21'
-description: Poubelle, reroll, coffres verrouillés, boutiques, shop en MAD, spawners, daily, quêtes, orders, login, claims, tombes, homes, TPA, sit, tree capitator...
+description: Poubelle, reroll, coffres verrouillés, boutiques, hardcore à jokers, panel web, spawners, trade, login, claims, tombes, homes, TPA, sit, tree capitator...
 
 commands:
   shop:
-    description: Shop (vendre contre des MAD, spawners) et boutiques PNJ.
+    description: Boutiques PNJ des joueurs.
     aliases: [shops, boutique]
-    usage: /shop [item|list|panel|admin|aide]
-  coins:
-    description: Ton argent (MAD).
-    aliases: [money, mad, argent]
-    usage: /coins [joueur] | /coins payer <joueur> <montant>
-  daily:
-    description: Récompense du jour en MAD.
-    permission: smpchillout.daily
-  quetes:
-    description: Quêtes du jour (récompenses en MAD).
-    aliases: [quests, quete, quest]
-    permission: smpchillout.quetes
-  orders:
-    description: Ordres d'achat entre joueurs.
-    aliases: [order, ordres]
-    usage: /orders [mes | creer <objet> <quantité> <prix par objet>]
-    permission: smpchillout.orders
+    usage: /shop [item|list|admin|aide]
   trade:
-    description: Échanger objets, MAD et XP avec un joueur.
+    description: Échanger objets et XP avec un joueur.
     aliases: [echange]
     usage: /trade <joueur>
     permission: smpchillout.trade
@@ -140,12 +124,6 @@ permissions:
     default: op
   smpchillout.sit:
     default: true
-  smpchillout.daily:
-    default: true
-  smpchillout.quetes:
-    default: true
-  smpchillout.orders:
-    default: true
   smpchillout.trade:
     default: true
   smpchillout.shulker:
@@ -183,8 +161,8 @@ permissions:
   smpchillout.item:
     description: Prendre les items spéciaux avec /item.
     default: op
-  smpchillout.coins.admin:
-    description: /coins donner|retirer, et les oeufs sur les spawners.
+  smpchillout.spawners.admin:
+    description: Utiliser les oeufs sur les spawners.
     default: op
   smpchillout.auth.admin:
     description: /unregister.

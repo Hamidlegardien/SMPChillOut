@@ -5,19 +5,25 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import fr.smpchillout.Hardcore;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
-import org.bukkit.World;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.World;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
-import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -40,20 +46,20 @@ import java.util.UUID;
 
 /**
  * Link with the web panel on Vercel. The server cannot be reached from outside (Minestrator), so every 5 seconds the
- * plugin sends its state (players, balances, prices) to the site and gets back the changes made there (prices, MAD,
- * console commands), which it applies here. Protected by panel-web.secret, the same as PLUGIN_SECRET on Vercel.
+ * plugin sends its state (players, deaths, jokers, the inventory being looked at, map) to the site and gets back the
+ * changes made there (inventories, deaths, console commands), which it applies here. Protected by panel-web.secret,
+ * the same as PLUGIN_SECRET on Vercel.
  */
 public final class WebPanel {
 
     public static final String DEFAULT_URL = "https://smpchillout-panel.vercel.app";
-    private static final Set<String> SECTIONS = Set.of("vente", "boutique", "achat", "spawners");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final int TILES_PER_SYNC = 64;
     private static final long TILE_REFRESH_MS = 10 * 60_000;
+    private static final long PLAYERS_REFRESH_MS = 60_000;
 
     private final JavaPlugin plugin;
-    private final Coins coins;
-    private final File prices;
+    private final Hardcore hardcore;
     private final URI sync;
     private final String secret;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
@@ -63,11 +69,13 @@ public final class WebPanel {
     private boolean busy;
     private String lastProblem = "";
     private final Map<String, Long> sampled = new HashMap<>(); // "world:cx,cz" -> when its colors were last sent
+    private UUID watch; // player whose inventory is open on the site
+    private JsonArray players = new JsonArray();
+    private long playersAt;
 
-    public WebPanel(JavaPlugin plugin, Coins coins, CoinShop shop) {
+    public WebPanel(JavaPlugin plugin, Hardcore hardcore) {
         this.plugin = plugin;
-        this.coins = coins;
-        this.prices = shop.file();
+        this.hardcore = hardcore;
         String url = plugin.getConfig().getString("panel-web.url", "").trim();
         String key = plugin.getConfig().getString("panel-web.secret", "").trim();
         if (key.isEmpty()) {
@@ -108,14 +116,29 @@ public final class WebPanel {
                     }
                     problem("");
                     if (done == sent) done = new ArrayList<>(); // confirmed: the site removed them
-                    for (JsonElement element : JsonParser.parseString(response.body()).getAsJsonObject().getAsJsonArray("actions")) {
+                    JsonObject reply = JsonParser.parseString(response.body()).getAsJsonObject();
+                    watch = uuid(reply.get("watch"));
+                    for (JsonElement element : reply.getAsJsonArray("actions")) {
                         JsonObject action = element.getAsJsonObject();
                         String id = action.get("id").getAsString();
-                        if (applied.add(id)) apply(action);
+                        if (!applied.contains(id)) {
+                            String result = apply(action);
+                            if (result == null) continue; // player offline: stays queued on the site until he comes back
+                            applied.add(id);
+                            log(result);
+                        }
                         done.add(id);
                     }
                     while (applied.size() > 500) applied.remove(applied.iterator().next());
                 }));
+    }
+
+    private static UUID uuid(JsonElement value) {
+        try {
+            return value == null || value.isJsonNull() ? null : UUID.fromString(value.getAsString());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /** Logs the link status only when it changes, not every 5 seconds. */
@@ -126,17 +149,19 @@ public final class WebPanel {
         else plugin.getLogger().warning("Panel web injoignable : " + problem);
     }
 
+    private void log(String result) {
+        plugin.getLogger().info("Panel web : " + result);
+        log.addLast(LocalTime.now(ZoneId.of("Europe/Paris")).format(TIME) + "  " + result);
+        while (log.size() > 30) log.removeFirst();
+    }
+
     // ---------- what the site sees ----------
 
     private JsonObject state() {
         JsonObject state = new JsonObject();
         JsonArray online = new JsonArray();
         for (Player player : Bukkit.getOnlinePlayers()) {
-            JsonObject p = new JsonObject();
-            p.addProperty("name", player.getName());
-            p.addProperty("uuid", player.getUniqueId().toString());
-            p.addProperty("deaths", player.getStatistic(Statistic.DEATHS));
-            p.addProperty("balance", coins.balance(player.getUniqueId()));
+            JsonObject p = player(player);
             Location at = player.getLocation();
             p.addProperty("world", at.getWorld().getName());
             p.addProperty("x", at.getBlockX());
@@ -145,6 +170,13 @@ public final class WebPanel {
             online.add(p);
         }
         state.add("online", online);
+        state.add("players", players());
+        JsonObject hc = new JsonObject();
+        hc.addProperty("on", hardcore.on());
+        hc.addProperty("jokers", hardcore.jokers());
+        state.add("hardcore", hc);
+        Player watched = watch == null ? null : Bukkit.getPlayer(watch);
+        if (watched != null) state.add("inventory", inventory(watched));
         Location spawn = Bukkit.getWorlds().get(0).getSpawnLocation();
         JsonObject spawnJson = new JsonObject();
         spawnJson.addProperty("world", spawn.getWorld().getName());
@@ -154,27 +186,63 @@ public final class WebPanel {
         JsonArray worlds = new JsonArray();
         for (World world : Bukkit.getWorlds()) if (world.getEnvironment() == World.Environment.NORMAL) worlds.add(world.getName());
         state.add("worlds", worlds);
-        JsonArray balances = new JsonArray();
-        for (Map.Entry<UUID, Long> entry : coins.all().entrySet()) {
-            OfflinePlayer player = Bukkit.getOfflinePlayer(entry.getKey());
-            JsonObject p = new JsonObject();
-            p.addProperty("name", player.getName() == null ? entry.getKey().toString().substring(0, 8) : player.getName());
-            p.addProperty("uuid", entry.getKey().toString());
-            p.addProperty("balance", entry.getValue());
-            balances.add(p);
-        }
-        state.add("balances", balances);
-        YamlConfiguration yml = YamlConfiguration.loadConfiguration(prices);
-        JsonObject sections = new JsonObject();
-        for (String name : SECTIONS) {
-            JsonObject section = new JsonObject();
-            ConfigurationSection values = yml.getConfigurationSection(name);
-            if (values != null) for (String key : values.getKeys(false)) section.addProperty(key, values.getLong(key));
-            sections.add(name, section);
-        }
-        state.add("prices", sections);
         state.add("log", new Gson().toJsonTree(log));
         return state;
+    }
+
+    /**
+     * Everyone who ever joined, with deaths and jokers.
+     * shortcut: offline deaths are read from the stats files, so the list is rebuilt once a minute (or after a change).
+     */
+    private JsonArray players() {
+        long now = System.currentTimeMillis();
+        if (now - playersAt < PLAYERS_REFRESH_MS) return players;
+        playersAt = now;
+        JsonArray all = new JsonArray();
+        for (OfflinePlayer player : Bukkit.getOfflinePlayers()) if (player.getName() != null) all.add(player(player));
+        players = all;
+        return all;
+    }
+
+    private JsonObject player(OfflinePlayer player) {
+        JsonObject p = new JsonObject();
+        UUID id = player.getUniqueId();
+        p.addProperty("name", player.getName());
+        p.addProperty("uuid", id.toString());
+        int deaths;
+        try {
+            deaths = player.getStatistic(Statistic.DEATHS);
+        } catch (RuntimeException e) {
+            deaths = 0; // no stats file yet
+        }
+        p.addProperty("deaths", deaths);
+        p.addProperty("left", hardcore.left(id));
+        p.addProperty("out", hardcore.out(id));
+        return p;
+    }
+
+    /** Slots 0-8 hotbar, 9-35 inside, 36-39 boots to helmet, 40 off hand. */
+    private static JsonObject inventory(Player player) {
+        JsonObject inv = new JsonObject();
+        inv.addProperty("uuid", player.getUniqueId().toString());
+        inv.addProperty("name", player.getName());
+        JsonArray items = new JsonArray();
+        PlayerInventory inventory = player.getInventory();
+        for (int slot = 0; slot <= 40; slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item == null || item.getType().isAir()) continue;
+            JsonObject json = new JsonObject();
+            json.addProperty("slot", slot);
+            json.addProperty("type", item.getType().getKey().getKey());
+            json.addProperty("amount", item.getAmount());
+            JsonObject enchants = new JsonObject();
+            Map<Enchantment, Integer> list = item.getItemMeta() instanceof EnchantmentStorageMeta book ? book.getStoredEnchants() : item.getEnchantments();
+            list.forEach((enchant, level) -> enchants.addProperty(enchant.getKey().getKey(), level));
+            json.add("enchants", enchants);
+            items.add(json);
+        }
+        inv.add("items", items);
+        return inv;
     }
 
     // ---------- live map ----------
@@ -224,55 +292,80 @@ public final class WebPanel {
 
     // ---------- what the site asks ----------
 
-    private void apply(JsonObject action) {
-        String result;
+    /** What was done, for the log; null to try again at the next sync (the player is offline). */
+    private String apply(JsonObject action) {
         try {
-            result = switch (action.get("type").getAsString()) {
-                case "price" -> price(action.get("section").getAsString(), action.get("key").getAsString(), action.get("price").getAsLong());
-                case "coins" -> coins(UUID.fromString(action.get("uuid").getAsString()), action.get("mode").getAsString(), action.get("amount").getAsLong());
+            return switch (action.get("type").getAsString()) {
                 case "command" -> command(action.get("command").getAsString());
+                case "clear" -> clear(UUID.fromString(action.get("uuid").getAsString()));
+                case "deaths" -> deaths(UUID.fromString(action.get("uuid").getAsString()));
+                case "item" -> item(UUID.fromString(action.get("uuid").getAsString()), action);
                 default -> "action inconnue ignorée";
             };
         } catch (RuntimeException e) {
-            result = "erreur : " + e.getMessage();
+            return "erreur : " + e.getMessage();
         }
-        plugin.getLogger().info("Panel web : " + result);
-        log.addLast(LocalTime.now(ZoneId.of("Europe/Paris")).format(TIME) + "  " + result);
-        while (log.size() > 30) log.removeFirst();
-    }
-
-    private String price(String section, String key, long price) {
-        if (!SECTIONS.contains(section) || !key.matches("[A-Z0-9_]{1,64}") || price < 0) return "prix refusé (" + section + "." + key + ")";
-        YamlConfiguration yml = YamlConfiguration.loadConfiguration(prices);
-        yml.set(section + "." + key, price);
-        try {
-            yml.save(prices);
-        } catch (IOException e) {
-            return "prix.yml impossible à écrire : " + e.getMessage();
-        }
-        return price == 0 ? section + "." + key + " retiré" : section + "." + key + " = " + Coins.format(price);
-    }
-
-    private String coins(UUID player, String mode, long amount) {
-        if (amount < 0) return "montant refusé";
-        String name = Bukkit.getOfflinePlayer(player).getName();
-        long balance = coins.balance(player);
-        switch (mode) {
-            case "add" -> coins.add(player, amount);
-            case "take" -> coins.take(player, Math.min(amount, balance));
-            case "set" -> {
-                coins.take(player, balance);
-                coins.add(player, amount);
-            }
-            default -> {
-                return "opération refusée";
-            }
-        }
-        return name + " : " + Coins.format(balance) + " -> " + Coins.format(coins.balance(player));
     }
 
     private String command(String command) {
         boolean known = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
         return "/" + command + (known ? " exécutée" : " : commande inconnue");
+    }
+
+    /** Whole inventory: hotbar, inside, armor and off hand. Waits for the player to log in if he is away. */
+    private String clear(UUID id) {
+        Player player = Bukkit.getPlayer(id);
+        if (player == null) return null;
+        player.getInventory().clear();
+        player.setItemOnCursor(null);
+        return "inventaire de " + player.getName() + " vidé";
+    }
+
+    private String deaths(UUID id) {
+        OfflinePlayer player = Bukkit.getOfflinePlayer(id);
+        Player online = player.getPlayer();
+        if (online != null) online.setStatistic(Statistic.DEATHS, 0);
+        else player.setStatistic(Statistic.DEATHS, 0);
+        hardcore.reset(id);
+        playersAt = 0;
+        return "morts de " + player.getName() + " remises à 0";
+    }
+
+    /** Puts, changes or removes the item of one slot. Same type as before: keeps its name, durability, contents. */
+    private String item(UUID id, JsonObject action) {
+        Player player = Bukkit.getPlayer(id);
+        if (player == null) return null;
+        int slot = action.get("slot").getAsInt();
+        if (slot < 0 || slot > 40) return "case refusée : " + slot;
+        PlayerInventory inventory = player.getInventory();
+        String type = action.has("item") ? action.get("item").getAsString().trim() : "";
+        if (type.isEmpty()) {
+            inventory.setItem(slot, null);
+            return player.getName() + " : case " + slot + " vidée";
+        }
+        Material material = Material.matchMaterial(type);
+        if (material == null || material.isAir() || !material.isItem()) return "objet inconnu : " + type;
+        ItemStack item = inventory.getItem(slot);
+        item = item == null || item.getType() != material ? new ItemStack(material) : item.clone();
+        int amount = action.has("amount") ? action.get("amount").getAsInt() : 1;
+        item.setAmount(Math.max(1, Math.min(amount, item.getMaxStackSize())));
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null && action.has("enchants")) {
+            EnchantmentStorageMeta book = meta instanceof EnchantmentStorageMeta b ? b : null;
+            if (book != null) book.getStoredEnchants().keySet().forEach(book::removeStoredEnchant);
+            else meta.getEnchants().keySet().forEach(meta::removeEnchant);
+            var registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT);
+            for (Map.Entry<String, JsonElement> entry : action.getAsJsonObject("enchants").entrySet()) {
+                NamespacedKey key = NamespacedKey.fromString(entry.getKey().toLowerCase());
+                Enchantment enchant = key == null ? null : registry.get(key);
+                if (enchant == null) return "enchantement inconnu : " + entry.getKey();
+                int level = Math.max(1, Math.min(255, entry.getValue().getAsInt()));
+                if (book != null) book.addStoredEnchant(enchant, level, true);
+                else meta.addEnchant(enchant, level, true);
+            }
+            item.setItemMeta(meta);
+        }
+        inventory.setItem(slot, item);
+        return player.getName() + " : case " + slot + " = " + material.getKey().getKey() + " x" + item.getAmount();
     }
 }

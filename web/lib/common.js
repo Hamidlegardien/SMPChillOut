@@ -65,4 +65,3 @@ export function handle(fn) {
   };
 }
 
-export const SECTIONS = ["vente", "boutique", "achat", "spawners"];

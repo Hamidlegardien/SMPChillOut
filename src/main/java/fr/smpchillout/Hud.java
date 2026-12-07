@@ -1,6 +1,5 @@
 package fr.smpchillout;
 
-import fr.smpchillout.eco.Coins;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -31,14 +30,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Sidebar on the right (server name, pseudo, MAD, players online, IP) and the Tab header/footer.
+ * Sidebar on the right (server name, pseudo, hardcore jokers, players online, IP) and the Tab header/footer.
  * Name, IP and the welcome sign come from serveur.yml, re-read as soon as it changes.
  */
 public final class Hud implements Listener {
 
     private static final int MAX_NAMES = 5;
 
-    private final Coins coins;
+    private final Hardcore hardcore;
     private final File file;
     private final Runnable onReload;
     private final Map<UUID, Scoreboard> boards = new HashMap<>();
@@ -50,8 +49,8 @@ public final class Hud implements Listener {
     private long pictureLoaded = -1;
     private final Map<UUID, Component> listNames = new HashMap<>();
 
-    public Hud(JavaPlugin plugin, Coins coins, TabPack pack, Runnable onReload) {
-        this.coins = coins;
+    public Hud(JavaPlugin plugin, Hardcore hardcore, TabPack pack, Runnable onReload) {
+        this.hardcore = hardcore;
         this.pack = pack;
         this.onReload = onReload;
         this.file = new File(plugin.getDataFolder(), "serveur.yml");
@@ -140,7 +139,12 @@ public final class Hud implements Listener {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.empty());
         lines.add(Component.text("Pseudo : ", NamedTextColor.WHITE).append(Component.text(player.getName(), NamedTextColor.YELLOW)));
-        lines.add(Component.text("Coins : ", NamedTextColor.WHITE).append(Component.text(Coins.format(coins.balance(player.getUniqueId())), NamedTextColor.GOLD)));
+        if (hardcore.on()) {
+            int left = hardcore.left(player.getUniqueId());
+            lines.add(Component.text("Jokers : ", NamedTextColor.WHITE).append(left < 0
+                    ? Component.text("éliminé", NamedTextColor.RED)
+                    : Component.text(left + " / " + hardcore.jokers(), left == 0 ? NamedTextColor.RED : NamedTextColor.GOLD)));
+        }
         lines.add(Component.empty());
         lines.add(Component.text("Joueurs : ", NamedTextColor.WHITE).append(count));
         for (int i = 0; i < Math.min(MAX_NAMES, online.size()); i++) {

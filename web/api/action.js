@@ -1,23 +1,29 @@
 import { randomUUID } from "node:crypto";
-import { handle, redis, same, send, SECTIONS } from "../lib/common.js";
+import { handle, redis, same, send } from "../lib/common.js";
 
-const MAX = 1_000_000_000_000;
-const isAmount = (n) => Number.isInteger(n) && n >= 0 && n <= MAX;
+const isUuid = (s) => typeof s === "string" && /^[0-9a-f-]{36}$/.test(s);
+const isInt = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+const isKey = (s) => typeof s === "string" && /^[a-z0-9_:]{1,64}$/.test(s);
 
 /** Checks an action from the web page; returns the action to queue, or an error message. */
 function validate(body) {
   const a = body || {};
   switch (a.type) {
-    case "price":
-      if (!SECTIONS.includes(a.section)) return "Section inconnue";
-      if (typeof a.key !== "string" || !/^[A-Z0-9_]{1,64}$/.test(a.key)) return "Nom d'objet invalide (ex : DIAMOND)";
-      if (!isAmount(a.price)) return "Prix invalide";
-      return { type: "price", section: a.section, key: a.key, price: a.price };
-    case "coins":
-      if (typeof a.uuid !== "string" || !/^[0-9a-f-]{36}$/.test(a.uuid)) return "Joueur invalide";
-      if (!["add", "take", "set"].includes(a.mode)) return "Opération invalide";
-      if (!isAmount(a.amount) || (a.mode !== "set" && a.amount === 0)) return "Montant invalide";
-      return { type: "coins", uuid: a.uuid, name: String(a.name || "").slice(0, 16), mode: a.mode, amount: a.amount };
+    case "clear":
+    case "deaths":
+      if (!isUuid(a.uuid)) return "Joueur invalide";
+      return { type: a.type, uuid: a.uuid, name: String(a.name || "").slice(0, 16) };
+    case "item": {
+      if (!isUuid(a.uuid)) return "Joueur invalide";
+      if (!isInt(a.slot, 0, 40)) return "Case invalide";
+      const type = String(a.item || "").trim().toLowerCase().replace(/ /g, "_");
+      if (type && !isKey(type)) return "Nom d'objet invalide (ex : diamond_sword)";
+      if (!type) return { type: "item", uuid: a.uuid, name: String(a.name || "").slice(0, 16), slot: a.slot, item: "" };
+      if (!isInt(a.amount, 1, 99)) return "Quantité invalide (1 à 99)";
+      const enchants = a.enchants && typeof a.enchants === "object" ? Object.entries(a.enchants) : [];
+      if (enchants.length > 40 || enchants.some(([k, v]) => !isKey(k) || !isInt(v, 1, 255))) return "Enchantement invalide (niveau 1 à 255)";
+      return { type: "item", uuid: a.uuid, name: String(a.name || "").slice(0, 16), slot: a.slot, item: type, amount: a.amount, enchants: Object.fromEntries(enchants) };
+    }
     case "command": {
       const command = typeof a.command === "string" ? a.command.trim().replace(/^\//, "") : "";
       if (!command || command.length > 256) return "Commande vide ou trop longue";

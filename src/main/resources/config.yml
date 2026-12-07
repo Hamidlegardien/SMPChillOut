@@ -26,30 +26,11 @@ homes:
   # Nombre de homes par joueur.
   max: 3
 
-daily:
-  # MAD donnés par /daily, une fois par jour et par joueur (le jour change à minuit, heure de Paris).
-  montant: 2500
-
-quetes:
-  # Nombre de quêtes par jour, tirées au hasard dans la liste (les mêmes pour tout le monde).
-  par-jour: 3
-  # type : casser (un bloc), tuer (un mob), pecher (un poisson). cible : nom(s) Minecraft séparés par des virgules,
-  # "*_LOG" = tout ce qui finit par _LOG, "*" = n'importe lequel. Les cultures comptent seulement quand elles sont mûres,
-  # et un bloc posé par un joueur ne compte pas.
-  liste:
-    - {nom: "Mine 256 pierres", type: casser, cible: STONE, nombre: 256, recompense: 1500}
-    - {nom: "Mine 128 deepslate", type: casser, cible: DEEPSLATE, nombre: 128, recompense: 1500}
-    - {nom: "Trouve 5 diamants", type: casser, cible: "DIAMOND_ORE,DEEPSLATE_DIAMOND_ORE", nombre: 5, recompense: 4000}
-    - {nom: "Mine 32 minerais de fer", type: casser, cible: "IRON_ORE,DEEPSLATE_IRON_ORE", nombre: 32, recompense: 2000}
-    - {nom: "Coupe 64 bûches", type: casser, cible: "*_LOG", nombre: 64, recompense: 1500}
-    - {nom: "Récolte 128 blés", type: casser, cible: WHEAT, nombre: 128, recompense: 1500}
-    - {nom: "Récolte 128 cannes à sucre", type: casser, cible: SUGAR_CANE, nombre: 128, recompense: 1000}
-    - {nom: "Tue 30 zombies", type: tuer, cible: ZOMBIE, nombre: 30, recompense: 1500}
-    - {nom: "Tue 30 squelettes", type: tuer, cible: SKELETON, nombre: 30, recompense: 1500}
-    - {nom: "Tue 15 creepers", type: tuer, cible: CREEPER, nombre: 15, recompense: 2000}
-    - {nom: "Tue 10 endermen", type: tuer, cible: ENDERMAN, nombre: 10, recompense: 2500}
-    - {nom: "Tue 50 monstres", type: tuer, cible: "*", nombre: 50, recompense: 2000}
-    - {nom: "Pêche 15 poissons", type: pecher, cible: "*", nombre: 15, recompense: 1500}
+hardcore:
+  # Mode hardcore : chaque mort coûte un joker ; mourir sans joker = spectateur. Le panel web remet les morts à 0 (et ramène le joueur).
+  actif: true
+  # Nombre de morts autorisées (3 = on peut mourir 3 fois, la 4e élimine).
+  jokers: 3
 
 panel-web:
   # Lien du panel web (vide = le lien intégré au plugin, "off" pour couper la liaison).
@@ -57,7 +38,3 @@ panel-web:
   # Secret partagé avec Vercel : créé tout seul au premier démarrage. Copie-le dans la variable PLUGIN_SECRET du projet Vercel.
   # Ne le donne à personne : avec lui, on peut piloter le serveur.
   secret: ""
-
-orders:
-  # Ordres actifs maximum par joueur (/orders).
-  max-par-joueur: 10

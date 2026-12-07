@@ -14,13 +14,9 @@ import java.util.List;
 public final class ShopCommand implements CommandExecutor, TabCompleter {
 
     private final ShopManager shops;
-    private final fr.smpchillout.eco.CoinShop coinShop;
-    private final fr.smpchillout.eco.ShopPanel panel;
 
-    public ShopCommand(ShopManager shops, fr.smpchillout.eco.CoinShop coinShop, fr.smpchillout.eco.ShopPanel panel) {
+    public ShopCommand(ShopManager shops) {
         this.shops = shops;
-        this.coinShop = coinShop;
-        this.panel = panel;
     }
 
     @Override
@@ -31,7 +27,6 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
         }
         String sub = args.length == 0 ? "" : args[0].toLowerCase();
         switch (sub) {
-            case "" -> coinShop.open(player);
             case "item", "objet" -> {
                 if (!player.hasPermission("smpchillout.shop.create")) {
                     player.sendMessage(Items.text("Tu n'as pas la permission.", NamedTextColor.RED));
@@ -40,13 +35,6 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
                 player.getInventory().addItem(shops.creationItem()).values()
                         .forEach(rest -> player.getWorld().dropItem(player.getLocation(), rest));
                 player.sendMessage(Items.text("Clic droit sur un coffre, puis sur un bloc pour placer ta boutique.", NamedTextColor.GREEN));
-            }
-            case "panel" -> {
-                if (!player.hasPermission(ShopManager.ADMIN)) {
-                    player.sendMessage(Items.text("Tu n'as pas la permission.", NamedTextColor.RED));
-                    return true;
-                }
-                panel.open(player);
             }
             case "admin" -> {
                 if (!player.hasPermission(ShopManager.ADMIN)) {
@@ -71,11 +59,9 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
                 if (n == 0) player.sendMessage(Items.text("Aucune boutique.", NamedTextColor.YELLOW));
             }
             default -> {
-                player.sendMessage(Items.text("/shop : vendre tes objets, acheter des spawners", NamedTextColor.YELLOW));
                 player.sendMessage(Items.text("/shop item : objet pour créer ta boutique", NamedTextColor.YELLOW));
                 player.sendMessage(Items.text("/shop list : liste de tes boutiques", NamedTextColor.YELLOW));
                 if (player.hasPermission(ShopManager.ADMIN)) {
-                    player.sendMessage(Items.text("/shop panel : modifier les prix et ajouter des objets au /shop", NamedTextColor.YELLOW));
                     player.sendMessage(Items.text("/shop admin : boutique à stock infini ici", NamedTextColor.YELLOW));
                     player.sendMessage(Items.text("/shop list all : toutes les boutiques", NamedTextColor.YELLOW));
                 }
@@ -88,6 +74,6 @@ public final class ShopCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length != 1) return List.of();
-        return List.of("item", "list", "panel", "admin", "aide").stream().filter(s -> s.startsWith(args[0].toLowerCase())).toList();
+        return List.of("item", "list", "admin", "aide").stream().filter(s -> s.startsWith(args[0].toLowerCase())).toList();
     }
 }

@@ -200,7 +200,7 @@ public final class TeleportCommands implements TabExecutor, Listener {
 
     // ---------- helpers ----------
 
-    private Location spawn() {
+    Location spawn() {
         Location saved = spawnArea.location();
         return saved != null ? saved : Bukkit.getWorlds().get(0).getSpawnLocation().add(0.5, 0, 0.5);
     }

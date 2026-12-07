@@ -3,11 +3,6 @@ package fr.smpchillout;
 import fr.smpchillout.claim.ClaimCommand;
 import fr.smpchillout.claim.ClaimListener;
 import fr.smpchillout.claim.ClaimManager;
-import fr.smpchillout.eco.CoinShop;
-import fr.smpchillout.eco.Coins;
-import fr.smpchillout.eco.Orders;
-import fr.smpchillout.eco.Quests;
-import fr.smpchillout.eco.ShopPanel;
 import fr.smpchillout.eco.Trades;
 import fr.smpchillout.eco.WebPanel;
 import fr.smpchillout.eco.Spawners;
@@ -42,15 +37,11 @@ public final class SMPChillOut extends JavaPlugin {
         TreeCapitator trees = new TreeCapitator(this, claims);
         SpecialItems specialItems = new SpecialItems(this);
         Auth auth = new Auth(this);
-        Coins coins = new Coins(this);
-        CoinShop coinShop = new CoinShop(this, coins);
-        ShopPanel shopPanel = new ShopPanel(this, coinShop);
-        new WebPanel(this, coins, coinShop);
-        Quests quests = new Quests(this, coins);
-        Orders orders = new Orders(this, coins);
-        Trades trades = new Trades(this, coins);
+        Hardcore hardcore = new Hardcore(this, teleports::spawn);
+        new WebPanel(this, hardcore);
+        Trades trades = new Trades();
         tabPack = new TabPack(this);
-        Hud hud = new Hud(this, coins, tabPack, spawnArea::updateSign);
+        Hud hud = new Hud(this, hardcore, tabPack, spawnArea::updateSign);
 
         PluginManager pm = getServer().getPluginManager();
         pm.registerEvents(auth, this); // first: nothing happens before /login
@@ -65,10 +56,7 @@ public final class SMPChillOut extends JavaPlugin {
         pm.registerEvents(specialItems, this);
         pm.registerEvents(new ChunkHoppers(this), this);
         pm.registerEvents(spawnArea, this);
-        pm.registerEvents(coinShop, this);
-        pm.registerEvents(shopPanel, this);
-        pm.registerEvents(quests, this);
-        pm.registerEvents(orders, this);
+        pm.registerEvents(hardcore, this);
         pm.registerEvents(trades, this);
         pm.registerEvents(new Spawners(this), this);
         pm.registerEvents(hud, this);
@@ -88,11 +76,7 @@ public final class SMPChillOut extends JavaPlugin {
         getCommand("craft").setExecutor(trash);
         getCommand("treecapitator").setExecutor(trees);
         getCommand("item").setExecutor(specialItems);
-        getCommand("shop").setExecutor(new ShopCommand(shops, coinShop, shopPanel));
-        getCommand("coins").setExecutor(coins);
-        getCommand("daily").setExecutor(quests);
-        getCommand("quetes").setExecutor(quests);
-        getCommand("orders").setExecutor(orders);
+        getCommand("shop").setExecutor(new ShopCommand(shops));
         getCommand("trade").setExecutor(trades);
         for (String name : List.of("register", "login", "unregister")) getCommand(name).setExecutor(auth);
         LockCommand lockCommand = new LockCommand(locks);

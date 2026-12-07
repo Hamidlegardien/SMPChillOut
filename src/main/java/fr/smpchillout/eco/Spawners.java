@@ -190,7 +190,7 @@ public final class Spawners implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onEgg(PlayerInteractEvent event) {
         if (event.getClickedBlock() == null || event.getClickedBlock().getType() != Material.SPAWNER || event.getItem() == null) return;
-        if (event.getItem().getType().name().endsWith("_SPAWN_EGG") && !event.getPlayer().hasPermission(Coins.ADMIN)) {
+        if (event.getItem().getType().name().endsWith("_SPAWN_EGG") && !event.getPlayer().hasPermission("smpchillout.spawners.admin")) {
             event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
         }
     }
