@@ -1,6 +1,5 @@
 package fr.smpchillout;
 
-import fr.smpchillout.claim.ClaimManager;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -30,12 +29,6 @@ public final class HarvestListener implements Listener {
             Material.NETHER_WART, Material.NETHER_WART,
             Material.COCOA, Material.COCOA_BEANS);
 
-    private final ClaimManager claims;
-
-    public HarvestListener(ClaimManager claims) {
-        this.claims = claims;
-    }
-
     @EventHandler(ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND) return;
@@ -54,7 +47,7 @@ public final class HarvestListener implements Listener {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 Block block = clicked.getRelative(dx, 0, dz);
-                if (isRipe(block) && claims.canBuild(player, block.getLocation())) {
+                if (isRipe(block)) {
                     harvest(block, tool, player);
                     harvested++;
                 }

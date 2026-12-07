@@ -1,6 +1,5 @@
 package fr.smpchillout;
 
-import fr.smpchillout.claim.ClaimManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -75,7 +74,6 @@ public final class TreeCapitator implements Listener, CommandExecutor {
     }
 
     private final JavaPlugin plugin;
-    private final ClaimManager claims;
     private final File file;
     private boolean enabled = true;
     private boolean breakLeaves = true;
@@ -83,9 +81,8 @@ public final class TreeCapitator implements Listener, CommandExecutor {
     private boolean durability = true;
     private final Map<Material, Set<String>> allowed = new HashMap<>();
 
-    public TreeCapitator(JavaPlugin plugin, ClaimManager claims) {
+    public TreeCapitator(JavaPlugin plugin) {
         this.plugin = plugin;
-        this.claims = claims;
         this.file = new File(plugin.getDataFolder(), "trees.yml");
         load();
     }
@@ -135,7 +132,6 @@ public final class TreeCapitator implements Listener, CommandExecutor {
 
         boolean survival = player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE;
         for (Block log : logs) {
-            if (!claims.canBuild(player, log.getLocation())) continue;
             ItemStack hand = player.getInventory().getItemInMainHand();
             if (hand.getType() != axe) return; // the axe broke or changed
             if (survival && durability) {
@@ -147,7 +143,7 @@ public final class TreeCapitator implements Listener, CommandExecutor {
         }
         if (breakLeaves) {
             for (Block leaf : foliage) {
-                if (claims.canBuild(player, leaf.getLocation())) leaf.breakNaturally(true);
+                leaf.breakNaturally(true);
             }
         }
     }

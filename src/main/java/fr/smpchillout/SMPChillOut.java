@@ -1,8 +1,5 @@
 package fr.smpchillout;
 
-import fr.smpchillout.claim.ClaimCommand;
-import fr.smpchillout.claim.ClaimListener;
-import fr.smpchillout.claim.ClaimManager;
 import fr.smpchillout.eco.Trades;
 import fr.smpchillout.eco.WebPanel;
 import fr.smpchillout.eco.Spawners;
@@ -27,14 +24,13 @@ public final class SMPChillOut extends JavaPlugin {
         // Adds new settings (like spawn.y-min) to an existing config.yml, keeping the server's values.
         getConfig().options().copyDefaults(true);
         saveConfig();
-        ClaimManager claims = new ClaimManager(this);
         LockManager locks = new LockManager(this);
         shops = new ShopManager(this, locks);
         sit = new SitListener(this);
         shulkers = new ShulkerListener(this);
         SpawnArea spawnArea = new SpawnArea(this);
         TeleportCommands teleports = new TeleportCommands(this, spawnArea);
-        TreeCapitator trees = new TreeCapitator(this, claims);
+        TreeCapitator trees = new TreeCapitator(this);
         SpecialItems specialItems = new SpecialItems(this);
         Auth auth = new Auth(this);
         Hardcore hardcore = new Hardcore(this, teleports::spawn);
@@ -49,11 +45,10 @@ public final class SMPChillOut extends JavaPlugin {
         pm.registerEvents(maintenance, this);
         pm.registerEvents(new LockListener(locks), this);
         pm.registerEvents(new RerollListener(this), this);
-        pm.registerEvents(new ShopListener(this, shops, claims), this);
-        pm.registerEvents(new ClaimListener(claims), this);
+        pm.registerEvents(new ShopListener(this, shops), this);
         pm.registerEvents(new HeadListener(), this);
         pm.registerEvents(new Graves(this), this);
-        pm.registerEvents(new HarvestListener(claims), this);
+        pm.registerEvents(new HarvestListener(), this);
         pm.registerEvents(trees, this);
         pm.registerEvents(specialItems, this);
         pm.registerEvents(new ChunkHoppers(this), this);
@@ -85,8 +80,6 @@ public final class SMPChillOut extends JavaPlugin {
         LockCommand lockCommand = new LockCommand(locks);
         for (String name : List.of("lock", "unlock", "trust", "untrust")) getCommand(name).setExecutor(lockCommand);
         for (String name : List.of("sit", "lay")) getCommand(name).setExecutor(sit);
-        ClaimCommand claimCommand = new ClaimCommand(this, claims, spawnArea);
-        for (String name : List.of("claim", "unclaim")) getCommand(name).setExecutor(claimCommand);
         for (String name : List.of("sethome", "home", "delhome", "homes", "tpa", "tpahere", "tpaccept", "tpdeny", "spawn", "setspawn")) {
             getCommand(name).setExecutor(teleports);
         }

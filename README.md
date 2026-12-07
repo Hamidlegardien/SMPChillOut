@@ -19,12 +19,6 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - `/shop admin` (op) : boutique à stock infini. `/shop list` : tes boutiques (`/shop list all` pour les admins).
 - `config.yml` : nombre max de boutiques par joueur et distance max boutique ↔ coffre.
 
-**Claims (terrains)**
-- `/claim` protège le chunk où tu es. 2 chunks gratuits, puis `/claim acheter` : +1 chunk, payé en diamants depuis ton inventaire. Le prix monte doucement : 2, 4, 6, 8, 12, 16, 24, 32, 48 puis 64 diamants par chunk (réglable dans `config.yml`).
-- En entrant sur un terrain : « Claim de <joueur> ».
-- Sur ton terrain, personne d'autre ne peut casser, poser, ouvrir, utiliser de seau, taper tes animaux, item frames ou armor stands. Pas d'explosions, de feu, d'endermen, ni d'eau/lave/pistons venant de l'extérieur.
-- `/claim trust <joueur>` / `/claim untrust <joueur>` (tous tes terrains), `/claim info`, `/claim liste`, `/claim voir` (bordure en particules), `/unclaim`, `/unclaim tout`.
-
 **Tombes**
 - À ta mort, tes objets et la moitié de ton XP vont dans ta tête posée au sol. Toi seul peux la récupérer, même les ops ne peuvent pas (clic droit ou casser), l'armure se remet sur toi. Les coordonnées sont dans le chat.
 
@@ -123,8 +117,6 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 | `smpchillout.lock.bypass` | op |
 | `smpchillout.shop.create` | tout le monde |
 | `smpchillout.shop.admin` | op |
-| `smpchillout.claim` | tout le monde |
-| `smpchillout.claim.admin` | op |
 | `smpchillout.graves` | tout le monde |
 | `smpchillout.graves.admin` | op |
 | `smpchillout.home`, `.tpa`, `.spawn` | tout le monde |

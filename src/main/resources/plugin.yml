@@ -2,7 +2,7 @@ name: SMPChillOut
 version: '${version}'
 main: fr.smpchillout.SMPChillOut
 api-version: '1.21'
-description: Poubelle, reroll, coffres verrouillés, boutiques, hardcore à jokers, panel web, spawners, trade, login, claims, tombes, homes, TPA, sit, tree capitator...
+description: Poubelle, reroll, coffres verrouillés, boutiques, hardcore à jokers, panel web, spawners, trade, login, tombes, homes, TPA, sit, tree capitator...
 
 commands:
   shop:
@@ -66,13 +66,6 @@ commands:
   lay:
     description: S'allonger.
     permission: smpchillout.sit
-  claim:
-    description: Protéger le chunk où tu es.
-    usage: /claim [info|liste|acheter|trust|untrust|voir]
-    permission: smpchillout.claim
-  unclaim:
-    description: Libérer le chunk où tu es (/unclaim tout pour tous).
-    permission: smpchillout.claim
   sethome:
     description: Définir un home.
     usage: /sethome [nom]
@@ -141,11 +134,6 @@ permissions:
   smpchillout.graves:
     description: Tombe à la mort.
     default: true
-  smpchillout.claim:
-    default: true
-  smpchillout.claim.admin:
-    description: Construire partout, unclaim les autres, pas de limite.
-    default: op
   smpchillout.home:
     default: true
   smpchillout.home.illimite:

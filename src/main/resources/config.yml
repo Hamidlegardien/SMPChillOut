@@ -4,13 +4,6 @@ shops:
   # Distance maximum (en blocs) entre une boutique et son coffre de stock.
   distance-max-coffre: 15
 
-claims:
-  # Chunks que chaque joueur peut protéger gratuitement.
-  chunks-gratuits: 2
-  # /claim acheter : +1 chunk. Prix du 1er, 2e, 3e... chunk acheté ; le dernier prix se répète.
-  objet: DIAMOND
-  prix: [2, 4, 6, 8, 12, 16, 24, 32, 48, 64]
-
 spawn:
   # Le spawn est protégé sur 32 blocs autour, du ciel jusqu'à cette hauteur Y (comprise).
   # Ex : spawn en Y=64 et y-min: 0 -> 64 blocs protégés sous le spawn. En dessous, on mine librement.
