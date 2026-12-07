@@ -167,6 +167,7 @@ public final class WebPanel {
             p.addProperty("x", at.getBlockX());
             p.addProperty("y", at.getBlockY());
             p.addProperty("z", at.getBlockZ());
+            p.addProperty("level", player.getLevel());
             online.add(p);
         }
         state.add("online", online);
@@ -299,6 +300,7 @@ public final class WebPanel {
                 case "command" -> command(action.get("command").getAsString());
                 case "clear" -> clear(UUID.fromString(action.get("uuid").getAsString()));
                 case "deaths" -> deaths(UUID.fromString(action.get("uuid").getAsString()));
+                case "xp" -> xp(UUID.fromString(action.get("uuid").getAsString()));
                 case "item" -> item(UUID.fromString(action.get("uuid").getAsString()), action);
                 default -> "action inconnue ignorée";
             };
@@ -319,6 +321,16 @@ public final class WebPanel {
         player.getInventory().clear();
         player.setItemOnCursor(null);
         return "inventaire de " + player.getName() + " vidé";
+    }
+
+    /** Level and progress back to 0. Waits for the player to log in if he is away. */
+    private String xp(UUID id) {
+        Player player = Bukkit.getPlayer(id);
+        if (player == null) return null;
+        player.setLevel(0);
+        player.setExp(0);
+        player.setTotalExperience(0);
+        return "XP de " + player.getName() + " remise à 0";
     }
 
     private String deaths(UUID id) {

@@ -9,6 +9,10 @@ commands:
     description: Boutiques PNJ des joueurs.
     aliases: [shops, boutique]
     usage: /shop [item|list|admin|aide]
+  maintenance:
+    description: Maintenance (op) - les joueurs restent figés au spawn.
+    usage: /maintenance [on|off]
+    permission: smpchillout.maintenance
   trade:
     description: Échanger objets et XP avec un joueur.
     aliases: [echange]
@@ -163,6 +167,9 @@ permissions:
     default: op
   smpchillout.spawners.admin:
     description: Utiliser les oeufs sur les spawners.
+    default: op
+  smpchillout.maintenance:
+    description: /maintenance, et ne pas être figé pendant la maintenance.
     default: op
   smpchillout.auth.admin:
     description: /unregister.

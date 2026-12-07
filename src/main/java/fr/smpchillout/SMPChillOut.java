@@ -38,6 +38,7 @@ public final class SMPChillOut extends JavaPlugin {
         SpecialItems specialItems = new SpecialItems(this);
         Auth auth = new Auth(this);
         Hardcore hardcore = new Hardcore(this, teleports::spawn);
+        Maintenance maintenance = new Maintenance(this, teleports::spawn);
         new WebPanel(this, hardcore);
         Trades trades = new Trades();
         tabPack = new TabPack(this);
@@ -45,6 +46,7 @@ public final class SMPChillOut extends JavaPlugin {
 
         PluginManager pm = getServer().getPluginManager();
         pm.registerEvents(auth, this); // first: nothing happens before /login
+        pm.registerEvents(maintenance, this);
         pm.registerEvents(new LockListener(locks), this);
         pm.registerEvents(new RerollListener(this), this);
         pm.registerEvents(new ShopListener(this, shops, claims), this);
@@ -77,6 +79,7 @@ public final class SMPChillOut extends JavaPlugin {
         getCommand("treecapitator").setExecutor(trees);
         getCommand("item").setExecutor(specialItems);
         getCommand("shop").setExecutor(new ShopCommand(shops));
+        getCommand("maintenance").setExecutor(maintenance);
         getCommand("trade").setExecutor(trades);
         for (String name : List.of("register", "login", "unregister")) getCommand(name).setExecutor(auth);
         LockCommand lockCommand = new LockCommand(locks);

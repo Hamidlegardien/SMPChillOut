@@ -171,10 +171,10 @@
         <h2>Joueurs <span class="count" id="playerCount"></span></h2>
         <div class="row" style="margin-bottom:12px"><input id="playerSearch" placeholder="Chercher un joueur" aria-label="Chercher un joueur"></div>
         <table>
-          <thead><tr><th>Joueur</th><th>Position</th><th class="num">Morts</th><th class="num">Jokers</th><th></th></tr></thead>
+          <thead><tr><th>Joueur</th><th>Position</th><th class="num">Niveau</th><th class="num">Morts</th><th class="num">Jokers</th><th></th></tr></thead>
           <tbody id="playerRows"></tbody>
         </table>
-        <p class="muted">Vider l'inventaire d'un joueur hors ligne se fait à sa prochaine connexion. Remettre les morts à 0 rend aussi les jokers et ramène un éliminé au spawn.</p>
+        <p class="muted">Vider l'inventaire ou l'XP d'un joueur hors ligne se fait à sa prochaine connexion. Remettre les morts à 0 rend aussi les jokers et ramène un éliminé au spawn.</p>
       </div>
     </section>
 
@@ -320,12 +320,13 @@ function render(pending) {
   $("playerRows").innerHTML = list.length ? list.map((p) => `<tr>
       <td><div class="who">${avatar(p.name)}${esc(p.name)}<span class="dot ${p.online ? "on" : ""}" title="${p.online ? "En ligne" : "Hors ligne"}"></span></div></td>
       <td class="coords">${p.online ? `${esc(p.world)} · ${p.x}, ${p.y}, ${p.z}` : "hors ligne"}</td>
-      <td class="num">${p.deaths ?? 0}</td><td class="num">${jokers(p)}</td>
+      <td class="num">${p.online ? p.level ?? 0 : "—"}</td><td class="num">${p.deaths ?? 0}</td><td class="num">${jokers(p)}</td>
       <td><div class="actions" data-uuid="${esc(p.uuid)}">
         <button class="btn ghost" data-act="inv" ${p.online ? "" : "disabled title=\"Visible quand le joueur est connecté\""}>Inventaire</button>
         <button class="btn ghost" data-act="deaths">Morts à 0</button>
+        <button class="btn ghost" data-act="xp">XP à 0</button>
         <button class="btn danger" data-act="clear">Vider l'inventaire</button></div></td></tr>`).join("")
-    : `<tr><td colspan="5" class="empty">Aucun joueur</td></tr>`;
+    : `<tr><td colspan="6" class="empty">Aucun joueur</td></tr>`;
 
   $("log").textContent = (state.log || []).slice().reverse().join("\n") || "Rien pour l'instant.";
   $("pending").textContent = pending.length ? `· ${pending.length} en attente du serveur` : "";
@@ -465,6 +466,9 @@ $("playerRows").addEventListener("click", (e) => {
   if (!p) return;
   if (button.dataset.act === "inv") openInventory(p);
   else if (button.dataset.act === "clear") clearInventory(p);
+  else if (button.dataset.act === "xp") {
+    if (confirm(`Remettre l'XP de ${p.name} à 0 ?${p.online ? "" : " (fait à sa prochaine connexion)"}`)) act({ type: "xp", uuid: p.uuid, name: p.name }, `XP de ${p.name} remise à 0`);
+  }
   else if (confirm(`Remettre les morts de ${p.name} à 0 ?${state.hardcore?.on ? " Ses jokers reviennent." : ""}`)) {
     act({ type: "deaths", uuid: p.uuid, name: p.name }, `Morts de ${p.name} remises à 0`);
   }

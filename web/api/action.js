@@ -11,6 +11,7 @@ function validate(body) {
   switch (a.type) {
     case "clear":
     case "deaths":
+    case "xp":
       if (!isUuid(a.uuid)) return "Joueur invalide";
       return { type: a.type, uuid: a.uuid, name: String(a.name || "").slice(0, 16) };
     case "item": {

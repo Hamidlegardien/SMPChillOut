@@ -63,12 +63,15 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 
 Épée : Tranchant, Butin, Affilage, Aura de feu. Pioche : Efficacité, Fortune. Hache : Efficacité, Tranchant. Pelle : Efficacité. Toutes : Solidité, Raccommodage.
 
+**Maintenance**
+- `/maintenance` (op) active ou coupe la maintenance (`/maintenance on|off`). Les joueurs (sauf op) sont envoyés au spawn et figés : ils ne bougent plus, ne cassent/posent rien, ne prennent pas de dégâts, pas de commandes (sauf /login et /register). Le chat reste ouvert. Reste activée après un redémarrage.
+
 **Hardcore à jokers**
 - Chaque joueur a 3 jokers (`hardcore.jokers` dans config.yml) : il peut mourir 3 fois, la 4e mort le met en spectateur. Il voit ses jokers à droite de l'écran. Les morts comptent à partir de l'activation (`hardcore.actif`), elles sont dans `hardcore.yml`.
 - Remettre ses morts à 0 depuis le panel web lui rend ses jokers et le ramène au spawn en survie (tout de suite, ou à sa prochaine connexion).
 
 **Panel web** (Vercel, dossier `web/`)
-- Joueurs : en ligne ou non, position, morts, jokers ; **Vider l'inventaire** (tout, armure et main gauche comprises ; hors ligne : fait à sa connexion) et **Morts à 0**.
+- Joueurs : en ligne ou non, position, morts, jokers ; niveau d'XP ; **Vider l'inventaire** (tout, armure et main gauche comprises), **XP à 0** (hors ligne : fait à sa connexion) et **Morts à 0**.
 - Carte live (terrain + joueurs) : clic sur un joueur pour voir son **inventaire** et le modifier case par case : changer l'objet, la quantité, ajouter/retirer des enchantements (niveaux jusqu'à 255), enlever l'objet.
 - Console : commandes serveur.
 - Le plugin se connecte au site toutes les 5 s (rien à ouvrir sur le serveur). Réglages : `panel-web` dans config.yml, `PANEL_PASSWORD` et `PLUGIN_SECRET` sur Vercel, et une base Redis (onglet Storage, offre gratuite) branchée au projet.

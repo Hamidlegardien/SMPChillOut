@@ -26,6 +26,9 @@ homes:
   # Nombre de homes par joueur.
   max: 3
 
+# Mis par /maintenance : true = les joueurs (sauf op) sont figés au spawn.
+maintenance: false
+
 hardcore:
   # Mode hardcore : chaque mort coûte un joker ; mourir sans joker = spectateur. Le panel web remet les morts à 0 (et ramène le joueur).
   actif: true
