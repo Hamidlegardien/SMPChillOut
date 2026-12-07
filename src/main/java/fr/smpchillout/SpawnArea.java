@@ -57,8 +57,9 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * The server spawn: where new players and players without a bed appear, protected in a radius
- * of 32 blocks and 64 blocks deep for everyone but admins. "/spawn creer" builds it.
+ * The server spawn: where new players and players without a bed appear, protected for everyone but admins
+ * in a radius of spawn.rayon blocks (40 by default: the 32-block build and its edges), over the whole height,
+ * from bedrock to the sky. "/spawn creer" builds it.
  */
 public final class SpawnArea implements Listener {
 
@@ -75,17 +76,13 @@ public final class SpawnArea implements Listener {
     private final JavaPlugin plugin;
     private final File file;
     private final int radius;
-    /** Lowest protected Y under the spawn (config spawn.y-min). */
-    private final int minY;
     private Location spawn;
     private Location sign;
 
     public SpawnArea(JavaPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "spawn.yml");
-        // Exactly the built spawn: non-ops build again from block 33.
-        this.radius = BUILD_RADIUS;
-        this.minY = plugin.getConfig().getInt("spawn.y-min", 0);
+        this.radius = Math.max(BUILD_RADIUS, plugin.getConfig().getInt("spawn.rayon", 40));
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
         this.spawn = load(yml, "spawn");
         this.sign = load(yml, "panneau");
@@ -122,9 +119,9 @@ public final class SpawnArea implements Listener {
         }
     }
 
-    /** The protected spawn: 32 blocks around, from Y = spawn.y-min up to the sky. */
+    /** The protected spawn: spawn.rayon blocks around, whole height. */
     public boolean isInside(Location location) {
-        if (spawn == null || location.getWorld() != spawn.getWorld() || location.getBlockY() < minY) return false;
+        if (spawn == null || location.getWorld() != spawn.getWorld()) return false;
         double dx = location.getX() - spawn.getX();
         double dz = location.getZ() - spawn.getZ();
         return dx * dx + dz * dz <= (double) radius * radius;

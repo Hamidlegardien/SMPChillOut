@@ -5,9 +5,9 @@ shops:
   distance-max-coffre: 15
 
 spawn:
-  # Le spawn est protégé sur 32 blocs autour, du ciel jusqu'à cette hauteur Y (comprise).
-  # Ex : spawn en Y=64 et y-min: 0 -> 64 blocs protégés sous le spawn. En dessous, on mine librement.
-  y-min: 0
+  # Le spawn est protégé sur ce rayon (en blocs) autour du point de spawn, sur toute la hauteur (de la bedrock au ciel).
+  # Le spawn construit par /spawn creer fait 32 blocs : 40 le protège en entier avec ses bords. Minimum 32.
+  rayon: 40
 
 pack-photo:
   # La vraie photo du Tab est envoyée aux joueurs dans un petit pack de ressources.

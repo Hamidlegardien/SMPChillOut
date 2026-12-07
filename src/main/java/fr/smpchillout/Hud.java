@@ -96,16 +96,28 @@ public final class Hud implements Listener {
         }
     }
 
-    /** Tab entry: head (if the client shows none itself), name, deaths. Only sent when it changes. */
+    /** Tab entry, seen by everyone: head (if the client shows none itself), name, hearts, deaths, jokers left. Only sent when it changes. */
     private void updateListName(Player player) {
         Component head = Bukkit.getOnlineMode() ? Component.empty()
                 : Component.object(ObjectContents.playerHead(player.getName())).append(Component.space());
         Component entry = head.append(Component.text(player.getName(), NamedTextColor.WHITE))
-                .append(Component.text("  ☠ " + player.getStatistic(Statistic.DEATHS), NamedTextColor.RED));
+                .append(Component.text("  ♥ " + hearts(player), NamedTextColor.RED))
+                .append(Component.text("  ☠ " + player.getStatistic(Statistic.DEATHS), NamedTextColor.GRAY));
+        if (hardcore.on()) {
+            int left = hardcore.left(player.getUniqueId());
+            entry = entry.append(left < 0 ? Component.text("  éliminé", NamedTextColor.DARK_RED)
+                    : Component.text("  " + left + (left > 1 ? " jokers" : " joker"), left == 0 ? NamedTextColor.RED : NamedTextColor.GOLD));
+        }
         if (!entry.equals(listNames.get(player.getUniqueId()))) {
             listNames.put(player.getUniqueId(), entry);
             player.playerListName(entry);
         }
+    }
+
+    /** Health in hearts, like the hearts bar: 20 HP = 10, 9 HP = 4,5. */
+    private static String hearts(Player player) {
+        int hp = (int) Math.ceil(player.getHealth());
+        return hp / 2 + (hp % 2 == 1 ? ",5" : "");
     }
 
     private void update() {

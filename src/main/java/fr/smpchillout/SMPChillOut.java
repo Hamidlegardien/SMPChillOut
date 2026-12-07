@@ -21,7 +21,7 @@ public final class SMPChillOut extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        // Adds new settings (like spawn.y-min) to an existing config.yml, keeping the server's values.
+        // Adds new settings (like spawn.rayon) to an existing config.yml, keeping the server's values.
         getConfig().options().copyDefaults(true);
         saveConfig();
         LockManager locks = new LockManager(this);
