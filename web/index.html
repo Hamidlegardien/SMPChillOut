@@ -584,16 +584,18 @@ function buildImage(tiles) {
   if (!keys.length) { map.image = null; return; }
   let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
   const parsed = keys.map((k) => { const [cx, cz] = k.split(",").map(Number); minX = Math.min(minX, cx); maxX = Math.max(maxX, cx); minZ = Math.min(minZ, cz); maxZ = Math.max(maxZ, cz); return [cx, cz, tiles[k]]; });
-  const w = (maxX - minX + 1) * 4, h = (maxZ - minZ + 1) * 4;
+  // 8 pixels per chunk (one every 2 blocks). Old tiles (4x4 colors) fill 2x2 pixels each.
+  const w = (maxX - minX + 1) * 8, h = (maxZ - minZ + 1) * 8;
   const off = document.createElement("canvas"); off.width = w; off.height = h;
   const ctx = off.getContext("2d"), img = ctx.createImageData(w, h);
   for (const [cx, cz, colors] of parsed) {
-    for (let i = 0; i < 16; i++) {
-      const px = (cx - minX) * 4 + (i % 4), pz = (cz - minZ) * 4 + Math.floor(i / 4), o = (pz * w + px) * 4;
-      img.data[o] = parseInt(colors.substr(i * 6, 2), 16);
-      img.data[o + 1] = parseInt(colors.substr(i * 6 + 2, 2), 16);
-      img.data[o + 2] = parseInt(colors.substr(i * 6 + 4, 2), 16);
-      img.data[o + 3] = 255;
+    const n = colors.length === 384 ? 8 : colors.length === 96 ? 4 : 0, step = 8 / n;
+    for (let i = 0; i < n * n; i++) {
+      const r = parseInt(colors.substr(i * 6, 2), 16), g = parseInt(colors.substr(i * 6 + 2, 2), 16), b = parseInt(colors.substr(i * 6 + 4, 2), 16);
+      for (let dz = 0; dz < step; dz++) for (let dx = 0; dx < step; dx++) {
+        const px = (cx - minX) * 8 + (i % n) * step + dx, pz = (cz - minZ) * 8 + Math.floor(i / n) * step + dz, o = (pz * w + px) * 4;
+        img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
+      }
     }
   }
   ctx.putImageData(img, 0, 0);
@@ -609,8 +611,8 @@ function drawMap() {
   ctx.fillStyle = "#0b0e11"; ctx.fillRect(0, 0, W, H);
   const sx = (bx) => (bx - map.x) * map.scale + W / 2, sz = (bz) => (bz - map.z) * map.scale + H / 2;
   if (map.image) {
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(map.image, sx(map.originX), sz(map.originZ), map.image.width * 4 * map.scale, map.image.height * 4 * map.scale);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; // smooth terrain, not squares
+    ctx.drawImage(map.image, sx(map.originX), sz(map.originZ), map.image.width * 2 * map.scale, map.image.height * 2 * map.scale);
   } else {
     ctx.fillStyle = "#8e99a5"; ctx.font = "14px system-ui"; ctx.textAlign = "center";
     ctx.fillText("La carte apparaît dès qu'un joueur se connecte.", W / 2, H / 2);

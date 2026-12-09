@@ -1,13 +1,13 @@
 import { handle, redis, same, send } from "../lib/common.js";
 
-/** Live map: terrain colors per chunk, one Redis hash per world ("cx,cz" -> 16 colors). Anything malformed is dropped. */
+/** Live map: terrain colors per chunk, one Redis hash per world ("cx,cz" -> 16 or 64 colors). Anything malformed is dropped. */
 function tileCommands(tiles) {
   const commands = [];
   if (!tiles || typeof tiles !== "object") return commands;
   for (const [world, chunks] of Object.entries(tiles).slice(0, 8)) {
     if (!/^[\w-]{1,32}$/.test(world) || !chunks || typeof chunks !== "object") continue;
     const fields = Object.entries(chunks).slice(0, 500)
-      .filter(([key, colors]) => /^-?\d{1,6},-?\d{1,6}$/.test(key) && /^[0-9a-f]{96}$/.test(colors));
+      .filter(([key, colors]) => /^-?\d{1,6},-?\d{1,6}$/.test(key) && /^(?:[0-9a-f]{96}|[0-9a-f]{384})$/.test(colors));
     if (fields.length) commands.push(["HSET", `map:${world}`, ...fields.flat()]);
   }
   return commands;

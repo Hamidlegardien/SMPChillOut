@@ -1,6 +1,6 @@
 import { handle, redis, same, send } from "../lib/common.js";
 
-/** For the web page: every known chunk color of a world, { "cx,cz": "16 colors" }. Header x-password, ?world=. */
+/** For the web page: every known chunk color of a world, { "cx,cz": "16 or 64 colors" }. Header x-password, ?world=. */
 export default handle(async (req, res) => {
   if (!same(req.headers["x-password"], process.env.PANEL_PASSWORD)) {
     await new Promise((r) => setTimeout(r, 800));

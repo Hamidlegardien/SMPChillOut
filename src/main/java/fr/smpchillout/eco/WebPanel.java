@@ -17,6 +17,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -55,7 +56,7 @@ public final class WebPanel {
 
     public static final String DEFAULT_URL = "https://smpchillout-panel.vercel.app";
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
-    private static final int TILES_PER_SYNC = 64;
+    private static final int TILES_PER_SYNC = 48;
     private static final long TILE_REFRESH_MS = 10 * 60_000;
     private static final long PLAYERS_REFRESH_MS = 60_000;
 
@@ -259,7 +260,7 @@ public final class WebPanel {
 
     /**
      * Terrain colors of loaded chunks not sent for 10 minutes, a few per sync: the map fills in where players go.
-     * shortcut: only overworld-type worlds (the Nether roof would hide everything), 4x4 samples per chunk.
+     * shortcut: only overworld-type worlds (the Nether roof would hide everything), 8x8 samples per chunk.
      */
     private JsonObject tiles() {
         JsonObject all = new JsonObject();
@@ -282,15 +283,28 @@ public final class WebPanel {
         return all;
     }
 
-    /** 16 colors (one every 4 blocks), 6 hex digits each, shaded by slope like a vanilla map. */
+    /**
+     * 64 colors (one every 2 blocks, 8x8), 6 hex digits each, shaded by slope like a vanilla map; water darker when deep.
+     * The first row compares with the chunk to the north only if it is loaded (never loads a chunk).
+     */
     private static String colors(World world, Chunk chunk) {
-        StringBuilder colors = new StringBuilder(96);
-        int[] north = new int[4];
-        for (int row = 0; row < 4; row++) {
-            for (int col = 0; col < 4; col++) {
-                var block = world.getHighestBlockAt(chunk.getX() * 16 + col * 4 + 2, chunk.getZ() * 16 + row * 4 + 2);
+        StringBuilder colors = new StringBuilder(64 * 6);
+        int baseX = chunk.getX() * 16, baseZ = chunk.getZ() * 16;
+        boolean northLoaded = world.isChunkLoaded(chunk.getX(), chunk.getZ() - 1);
+        int[] north = new int[8];
+        for (int col = 0; col < 8; col++) north[col] = northLoaded ? world.getHighestBlockYAt(baseX + col * 2, baseZ - 1) : Integer.MIN_VALUE;
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Block block = world.getHighestBlockAt(baseX + col * 2, baseZ + row * 2);
                 int y = block.getY();
-                double shade = row == 0 || y == north[col] ? 0.86 : y > north[col] ? 1.0 : 0.71;
+                double shade;
+                if (block.getType() == Material.WATER) {
+                    int depth = 1;
+                    while (depth < 12 && block.getRelative(0, -depth, 0).getType() == Material.WATER) depth++;
+                    shade = depth <= 2 ? 1.0 : depth <= 5 ? 0.86 : 0.71; // vanilla-like: deeper = darker
+                } else {
+                    shade = north[col] == Integer.MIN_VALUE || y == north[col] ? 0.86 : y > north[col] ? 1.0 : 0.71;
+                }
                 north[col] = y;
                 int rgb = block.getBlockData().getMapColor().asRGB();
                 int r = (int) (((rgb >> 16) & 255) * shade), g = (int) (((rgb >> 8) & 255) * shade), b = (int) ((rgb & 255) * shade);
