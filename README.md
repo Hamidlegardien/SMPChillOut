@@ -67,6 +67,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 **Panel web** (Vercel, dossier `web/`)
 - Joueurs : en ligne ou non, position, morts, jokers ; niveau d'XP ; **Vider l'inventaire** (tout, armure et main gauche comprises), **XP à 0** (hors ligne : fait à sa connexion) et **Morts à 0**.
 - Carte live (terrain + joueurs) : clic sur un joueur pour voir son **inventaire** et le modifier case par case : changer l'objet, la quantité, ajouter/retirer des enchantements (niveaux jusqu'à 255), enlever l'objet.
+- Options : interrupteurs pour activer/couper sans redémarrer le hardcore, la maintenance, le treecapitator, s'asseoir, les shulkers en main, la récolte clic droit, les têtes, le reroll des villageois, /trade, les spawners, les homes, les TPA et /trash-/craft. Une option coupée : ses commandes répondent « désactivée ». Gardé dans `options` de config.yml.
 - Console : commandes serveur.
 - Le plugin se connecte au site toutes les 5 s (rien à ouvrir sur le serveur). Réglages : `panel-web` dans config.yml, `PANEL_PASSWORD` et `PLUGIN_SECRET` sur Vercel, et une base Redis (onglet Storage, offre gratuite) branchée au projet.
 
