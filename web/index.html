@@ -347,7 +347,7 @@ async function api(path, body) {
 }
 
 async function act(action, done) {
-  try { await api("/api/action", action); toast(done + " — appliqué en jeu dans quelques secondes"); refresh(); }
+  try { await api("/api/action", action); toast(done + " — appliqué en jeu dans un instant"); refresh(); }
   catch (e) { toast("Erreur : " + e.message, true); }
 }
 
@@ -359,7 +359,7 @@ function logout(message) {
 async function refresh() {
   if (!password) return;
   try {
-    const data = await api("/api/state" + (watching ? `?watch=${watching.uuid}` : ""));
+    const data = await api("/api/state");
     state = data.state;
     render(data.pending);
   } catch (e) {
@@ -451,8 +451,8 @@ function openInventory(p) {
 }
 
 function currentItems() {
-  const inv = state?.inventory;
-  return inv && inv.uuid === watching?.uuid ? new Map(inv.items.map((i) => [i.slot, i])) : null;
+  const inv = (state?.inventories || []).find((i) => i.uuid === watching?.uuid);
+  return inv ? new Map(inv.items.map((i) => [i.slot, i])) : null;
 }
 
 /** Item texture, then block texture, then its name as text. */
@@ -718,7 +718,7 @@ if (password) { $("app").hidden = false; refresh(); } else { $("login").hidden =
 setInterval(() => {
   refresh().then(() => { if ($("map").classList.contains("shown")) renderMapPlayers(); });
   if ($("map").classList.contains("shown") && Date.now() - map.loadedAt > 30000) loadTiles();
-}, 5000);
+}, 1000);
 </script>
 </body>
 </html>

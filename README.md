@@ -69,7 +69,7 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 - Carte live (terrain + joueurs) : clic sur un joueur pour voir son **inventaire** et le modifier case par case : changer l'objet, la quantité, ajouter/retirer des enchantements (niveaux jusqu'à 255), enlever l'objet.
 - Options : interrupteurs pour activer/couper sans redémarrer le hardcore, la maintenance, les tombes (coupées : plus de nouvelle tombe, les anciennes restent protégées), les verrous (coupés : coffres ouverts à tous, les verrous reviennent quand on rallume), le treecapitator, s'asseoir, les shulkers en main, la récolte clic droit, les têtes, le reroll des villageois, /trade, les spawners, les homes, les TPA et /trash-/craft. Une option coupée : ses commandes répondent « désactivée ». Gardé dans `options` de config.yml.
 - Console : commandes serveur.
-- Le plugin se connecte au site toutes les 5 s (rien à ouvrir sur le serveur). Réglages : `panel-web` dans config.yml, `PANEL_PASSWORD` et `PLUGIN_SECRET` sur Vercel, et une base Redis (onglet Storage, offre gratuite) branchée au projet.
+- Le plugin se connecte au site chaque seconde quand le panel est ouvert, toutes les 5 s sinon (rien à ouvrir sur le serveur) ; les inventaires des joueurs en ligne sont préchargés. Réglages : `panel-web` dans config.yml, `PANEL_PASSWORD` et `PLUGIN_SECRET` sur Vercel, et une base Redis (onglet Storage, offre gratuite) branchée au projet.
 
 **Échanges**
 - `/trade <joueur>` : échange d'objets et de niveaux d'XP. L'autre accepte en cliquant [Accepter] ; chacun clique sur ses objets pour les mettre, règle son XP, puis « Prêt ». Tout changement enlève les « Prêt ». Fermer le menu ou partir annule et rend tout.

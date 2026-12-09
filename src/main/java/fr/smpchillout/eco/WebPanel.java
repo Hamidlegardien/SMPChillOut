@@ -46,9 +46,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Link with the web panel on Vercel. The server cannot be reached from outside (Minestrator), so every 5 seconds the
- * plugin sends its state (players, deaths, jokers, the inventory being looked at, map) to the site and gets back the
- * changes made there (inventories, deaths, console commands), which it applies here. Protected by panel-web.secret,
+ * Link with the web panel on Vercel. The server cannot be reached from outside (Minestrator), so the plugin sends its
+ * state (players, deaths, jokers, inventories, map) to the site and gets back the changes made there (inventories,
+ * deaths, console commands), which it applies here: every second while the panel is open, every 5 seconds otherwise. Protected by panel-web.secret,
  * the same as PLUGIN_SECRET on Vercel.
  */
 public final class WebPanel {
@@ -71,7 +71,8 @@ public final class WebPanel {
     private boolean busy;
     private String lastProblem = "";
     private final Map<String, Long> sampled = new HashMap<>(); // "world:cx,cz" -> when its colors were last sent
-    private UUID watch; // player whose inventory is open on the site
+    private boolean fast; // the panel is open on the site
+    private long lastSync;
     private JsonArray players = new JsonArray();
     private long playersAt;
 
@@ -95,12 +96,14 @@ public final class WebPanel {
             return;
         }
         this.sync = URI.create((url.isEmpty() ? DEFAULT_URL : url).replaceAll("/+$", "") + "/api/sync");
-        plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 100, 100);
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 100, 20);
     }
 
     private void tick() {
-        if (busy) return;
+        long now = System.currentTimeMillis();
+        if (busy || (!fast && now - lastSync < 4_900)) return;
         busy = true;
+        lastSync = now;
         JsonObject body = new JsonObject();
         body.add("state", state());
         body.add("done", new Gson().toJsonTree(done));
@@ -113,6 +116,7 @@ public final class WebPanel {
                 plugin.getServer().getScheduler().runTask(plugin, () -> {
                     busy = false;
                     if (error != null || response.statusCode() != 200) {
+                        fast = false;
                         problem(error != null ? error.getMessage() : "réponse HTTP " + response.statusCode()
                                 + (response.statusCode() == 401 ? " (secret différent de PLUGIN_SECRET sur Vercel)" : ""));
                         return;
@@ -120,7 +124,7 @@ public final class WebPanel {
                     problem("");
                     if (done == sent) done = new ArrayList<>(); // confirmed: the site removed them
                     JsonObject reply = JsonParser.parseString(response.body()).getAsJsonObject();
-                    watch = uuid(reply.get("watch"));
+                    fast = reply.has("fast") && reply.get("fast").getAsBoolean();
                     for (JsonElement element : reply.getAsJsonArray("actions")) {
                         JsonObject action = element.getAsJsonObject();
                         String id = action.get("id").getAsString();
@@ -134,14 +138,6 @@ public final class WebPanel {
                     }
                     while (applied.size() > 500) applied.remove(applied.iterator().next());
                 }));
-    }
-
-    private static UUID uuid(JsonElement value) {
-        try {
-            return value == null || value.isJsonNull() ? null : UUID.fromString(value.getAsString());
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 
     /** Logs the link status only when it changes, not every 5 seconds. */
@@ -163,7 +159,9 @@ public final class WebPanel {
     private JsonObject state() {
         JsonObject state = new JsonObject();
         JsonArray online = new JsonArray();
+        JsonArray inventories = new JsonArray(); // all of them, so the panel opens one right away
         for (Player player : Bukkit.getOnlinePlayers()) {
+            if (fast) inventories.add(inventory(player));
             JsonObject p = player(player);
             Location at = player.getLocation();
             p.addProperty("world", at.getWorld().getName());
@@ -174,6 +172,7 @@ public final class WebPanel {
             online.add(p);
         }
         state.add("online", online);
+        state.add("inventories", inventories);
         state.add("players", players());
         JsonObject hc = new JsonObject();
         hc.addProperty("on", hardcore.on());
@@ -188,8 +187,6 @@ public final class WebPanel {
             options.add(o);
         });
         state.add("options", options);
-        Player watched = watch == null ? null : Bukkit.getPlayer(watch);
-        if (watched != null) state.add("inventory", inventory(watched));
         Location spawn = Bukkit.getWorlds().get(0).getSpawnLocation();
         JsonObject spawnJson = new JsonObject();
         spawnJson.addProperty("world", spawn.getWorld().getName());
