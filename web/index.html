@@ -128,6 +128,60 @@
   pre { background: #0e1216; border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: 320px; overflow: auto; margin: 0; white-space: pre-wrap; font: 13px/1.6 ui-monospace, Consolas, monospace; color: #c9d1d9; }
   #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--line-2); border-left: 3px solid var(--grass); padding: 10px 16px; border-radius: 8px; display: none; z-index: 10; }
   #toast.error { border-left-color: var(--red); }
+
+  /* ---------- liquid glass ---------- */
+  :root {
+    --glass: rgba(255, 255, 255, .055); --glass-2: rgba(255, 255, 255, .1); --glass-line: rgba(255, 255, 255, .13);
+    --glass-shine: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .04), 0 10px 34px rgba(0, 0, 0, .35);
+    --blur: blur(22px) saturate(170%);
+    --line: rgba(255, 255, 255, .09); --line-2: rgba(255, 255, 255, .18); --panel-2: rgba(255, 255, 255, .07);
+    --radius: 18px;
+  }
+  body { background: #0a0e12; min-height: 100vh; }
+  /* Soft colored lights behind the glass, fixed so they shift as the page scrolls. */
+  body::before { content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(38% 42% at 12% 18%, rgba(108, 191, 67, .45), transparent 70%),
+      radial-gradient(34% 40% at 88% 12%, rgba(64, 160, 220, .38), transparent 70%),
+      radial-gradient(40% 46% at 70% 92%, rgba(242, 193, 78, .26), transparent 70%),
+      radial-gradient(30% 34% at 22% 88%, rgba(150, 100, 230, .28), transparent 70%);
+    filter: blur(20px); animation: drift 26s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate3d(3%, -2%, 0) scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+
+  header { background: rgba(12, 16, 20, .45); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-bottom: 1px solid var(--glass-line); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .04); }
+  .card, .stat, #login, nav, #status, #logout, .map-box, dialog#inv, #toast, .map-tools button, .map-tools select, .map-info, .option, .editor {
+    background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-shine);
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  }
+  .card, .stat, .map-box, dialog#inv { border-radius: var(--radius); }
+  .stat { position: relative; overflow: hidden; }
+  .stat::after { content: ""; position: absolute; inset: 0 0 55% 0; background: linear-gradient(180deg, rgba(255, 255, 255, .07), transparent); pointer-events: none; }
+  nav, #status, #logout { border-radius: 999px; }
+  nav { padding: 4px; }
+  nav button { border-radius: 999px; transition: background .2s, color .2s; }
+  nav button[aria-selected="true"] { background: var(--glass-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 10px rgba(0, 0, 0, .25); }
+  .option { border-radius: 14px; transition: background .2s; }
+  .option:hover, tbody tr:hover, .player-list button:hover { background: rgba(255, 255, 255, .06); }
+  .option input { background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35); }
+  .option input:checked { background: linear-gradient(180deg, #7dd35a, #4c9f2c); }
+  .option input::after { box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+  input, select, pre { background: rgba(0, 0, 0, .28); border-color: var(--glass-line); border-radius: 10px; }
+  .btn { border-radius: 999px; background: linear-gradient(180deg, #82d65e, #58a835); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 14px rgba(108, 191, 67, .25); }
+  .btn:hover { background: linear-gradient(180deg, #92e06e, #62b33e); }
+  .btn.ghost, .btn.danger { background: rgba(255, 255, 255, .05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+  .btn.ghost:hover { background: rgba(255, 255, 255, .1); }
+  .btn.danger { border-color: rgba(229, 83, 75, .4); }
+  .btn.danger:hover { background: rgba(229, 83, 75, .12); }
+  dialog#inv { background: rgba(20, 26, 32, .6); }
+  dialog#inv::backdrop { background: rgba(0, 0, 0, .35); backdrop-filter: blur(6px); }
+  .slot { background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); border-radius: 8px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+  .slot.ench { background: rgba(150, 100, 230, .22); }
+  #toast { border-radius: 999px; border-left-width: 1px; }
+  #toast.error { border-color: rgba(229, 83, 75, .6); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .card, .stat, #login, nav, dialog#inv, .editor { background: #161c22; }
+  }
 </style>
 </head>
 <body>
