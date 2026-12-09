@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import fr.smpchillout.Features;
 import fr.smpchillout.Hardcore;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
@@ -60,6 +61,7 @@ public final class WebPanel {
 
     private final JavaPlugin plugin;
     private final Hardcore hardcore;
+    private final Features features;
     private final URI sync;
     private final String secret;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
@@ -73,9 +75,10 @@ public final class WebPanel {
     private JsonArray players = new JsonArray();
     private long playersAt;
 
-    public WebPanel(JavaPlugin plugin, Hardcore hardcore) {
+    public WebPanel(JavaPlugin plugin, Hardcore hardcore, Features features) {
         this.plugin = plugin;
         this.hardcore = hardcore;
+        this.features = features;
         String url = plugin.getConfig().getString("panel-web.url", "").trim();
         String key = plugin.getConfig().getString("panel-web.secret", "").trim();
         if (key.isEmpty()) {
@@ -176,6 +179,15 @@ public final class WebPanel {
         hc.addProperty("on", hardcore.on());
         hc.addProperty("jokers", hardcore.jokers());
         state.add("hardcore", hc);
+        JsonArray options = new JsonArray();
+        features.all().forEach((key, feature) -> {
+            JsonObject o = new JsonObject();
+            o.addProperty("key", key);
+            o.addProperty("label", feature.label());
+            o.addProperty("on", feature.on().getAsBoolean());
+            options.add(o);
+        });
+        state.add("options", options);
         Player watched = watch == null ? null : Bukkit.getPlayer(watch);
         if (watched != null) state.add("inventory", inventory(watched));
         Location spawn = Bukkit.getWorlds().get(0).getSpawnLocation();
@@ -301,6 +313,7 @@ public final class WebPanel {
                 case "clear" -> clear(UUID.fromString(action.get("uuid").getAsString()));
                 case "deaths" -> deaths(UUID.fromString(action.get("uuid").getAsString()));
                 case "xp" -> xp(UUID.fromString(action.get("uuid").getAsString()));
+                case "option" -> features.set(action.get("key").getAsString(), action.get("on").getAsBoolean());
                 case "item" -> item(UUID.fromString(action.get("uuid").getAsString()), action);
                 default -> "action inconnue ignorée";
             };

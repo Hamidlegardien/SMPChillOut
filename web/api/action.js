@@ -25,6 +25,9 @@ function validate(body) {
       if (enchants.length > 40 || enchants.some(([k, v]) => !isKey(k) || !isInt(v, 1, 255))) return "Enchantement invalide (niveau 1 à 255)";
       return { type: "item", uuid: a.uuid, name: String(a.name || "").slice(0, 16), slot: a.slot, item: type, amount: a.amount, enchants: Object.fromEntries(enchants) };
     }
+    case "option":
+      if (!/^[a-z]{1,32}$/.test(a.key || "") || typeof a.on !== "boolean") return "Option invalide";
+      return { type: "option", key: a.key, on: a.on };
     case "command": {
       const command = typeof a.command === "string" ? a.command.trim().replace(/^\//, "") : "";
       if (!command || command.length > 256) return "Commande vide ou trop longue";

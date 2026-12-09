@@ -38,6 +38,13 @@
   /* ---------- layout ---------- */
   main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
   section[role=tabpanel] { display: none; } section.shown { display: block; }
+  .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .option { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 8px; cursor: pointer; }
+  .option small { display: block; color: var(--muted); font-size: 12px; }
+  .option input { appearance: none; flex: none; width: 38px; height: 22px; border-radius: 11px; background: var(--line-2); position: relative; cursor: pointer; transition: background .15s; }
+  .option input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .option input:checked { background: #3fb950; } .option input:checked::after { transform: translateX(16px); }
+  .option input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .grid { display: grid; gap: 16px; }
   .stats { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 16px; }
   .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
@@ -132,6 +139,7 @@
   </symbol>
   <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-opts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
   <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
 </svg>
 
@@ -153,6 +161,7 @@
       <nav role="tablist" aria-label="Sections">
         <button role="tab" data-tab="players" aria-selected="true"><svg><use href="#i-users"/></svg>Joueurs</button>
         <button role="tab" data-tab="map"><svg><use href="#i-map"/></svg>Carte</button>
+        <button role="tab" data-tab="options"><svg><use href="#i-opts"/></svg>Options</button>
         <button role="tab" data-tab="console"><svg><use href="#i-term"/></svg>Console</button>
       </nav>
       <button id="logout">Déconnexion</button>
@@ -195,6 +204,14 @@
           <div class="player-list" id="mapPlayers"></div>
           <p class="muted" style="margin-top:12px">Clique sur un joueur (ici ou sur la carte) pour voir et modifier son inventaire. La carte se remplit là où les joueurs passent et se met à jour toute seule.</p>
         </div>
+      </div>
+    </section>
+
+    <section id="options" role="tabpanel">
+      <div class="card">
+        <h2>Options du serveur</h2>
+        <div class="options" id="optionRows"></div>
+        <p class="muted" style="margin-top:12px">Appliqué en jeu dans quelques secondes, sans redémarrer. Une option coupée : ses commandes répondent « désactivée ».</p>
       </div>
     </section>
 
@@ -327,6 +344,13 @@ function render(pending) {
         <button class="btn ghost" data-act="xp">XP à 0</button>
         <button class="btn danger" data-act="clear">Vider l'inventaire</button></div></td></tr>`).join("")
     : `<tr><td colspan="6" class="empty">Aucun joueur</td></tr>`;
+
+  const waiting = new Map(pending.filter((a) => a.type === "option").map((a) => [a.key, a.on]));
+  $("optionRows").innerHTML = (state.options || []).map((o) => {
+    const on = waiting.has(o.key) ? waiting.get(o.key) : o.on;
+    return `<label class="option"><span>${esc(o.label)}<small>${waiting.has(o.key) ? "en attente du serveur…" : on ? "activé" : "désactivé"}</small></span>
+      <input type="checkbox" role="switch" data-key="${esc(o.key)}" data-label="${esc(o.label)}" ${on ? "checked" : ""}></label>`;
+  }).join("") || `<p class="empty">Le serveur n'a pas encore envoyé ses options (plugin à jour ?).</p>`;
 
   $("log").textContent = (state.log || []).slice().reverse().join("\n") || "Rien pour l'instant.";
   $("pending").textContent = pending.length ? `· ${pending.length} en attente du serveur` : "";
@@ -618,6 +642,11 @@ $("login").addEventListener("submit", async (e) => {
   } catch (err) { $("loginError").textContent = err.message; }
 });
 $("logout").addEventListener("click", () => logout());
+
+$("optionRows").addEventListener("change", (e) => {
+  const box = e.target.closest("input[data-key]");
+  if (box) act({ type: "option", key: box.dataset.key, on: box.checked }, `${box.dataset.label} ${box.checked ? "activé" : "désactivé"}`);
+});
 
 document.querySelectorAll("[role=tab]").forEach((tab) => tab.addEventListener("click", () => {
   document.querySelectorAll("[role=tab]").forEach((t) => t.setAttribute("aria-selected", t === tab));

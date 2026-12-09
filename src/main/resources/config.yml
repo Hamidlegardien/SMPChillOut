@@ -28,6 +28,20 @@ hardcore:
   # Nombre de morts autorisées (3 = on peut mourir 3 fois, la 4e élimine).
   jokers: 3
 
+# Options activées/désactivées depuis le panel web (onglet Options), sans redémarrer.
+options:
+  treecapitator: true
+  sit: true
+  shulkers: true
+  recolte: true
+  tetes: true
+  reroll: true
+  echanges: true
+  spawners: true
+  homes: true
+  tpa: true
+  poubelle: true
+
 panel-web:
   # Lien du panel web (vide = le lien intégré au plugin, "off" pour couper la liaison).
   url: ""

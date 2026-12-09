@@ -49,7 +49,7 @@ public final class Maintenance implements Listener, CommandExecutor {
         this.spawn = spawn;
     }
 
-    private boolean on() {
+    public boolean on() {
         return plugin.getConfig().getBoolean("maintenance", false);
     }
 

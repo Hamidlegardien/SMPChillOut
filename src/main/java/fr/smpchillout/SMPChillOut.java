@@ -35,7 +35,6 @@ public final class SMPChillOut extends JavaPlugin {
         Auth auth = new Auth(this);
         Hardcore hardcore = new Hardcore(this, teleports::spawn);
         Maintenance maintenance = new Maintenance(this, teleports::spawn);
-        new WebPanel(this, hardcore);
         Trades trades = new Trades();
         tabPack = new TabPack(this);
         Hud hud = new Hud(this, hardcore, tabPack, spawnArea::updateSign);
@@ -44,18 +43,12 @@ public final class SMPChillOut extends JavaPlugin {
         pm.registerEvents(auth, this); // first: nothing happens before /login
         pm.registerEvents(maintenance, this);
         pm.registerEvents(new LockListener(locks), this);
-        pm.registerEvents(new RerollListener(this), this);
         pm.registerEvents(new ShopListener(this, shops), this);
-        pm.registerEvents(new HeadListener(), this);
         pm.registerEvents(new Graves(this), this);
-        pm.registerEvents(new HarvestListener(), this);
-        pm.registerEvents(trees, this);
         pm.registerEvents(specialItems, this);
         pm.registerEvents(new ChunkHoppers(this), this);
         pm.registerEvents(spawnArea, this);
         pm.registerEvents(hardcore, this);
-        pm.registerEvents(trades, this);
-        pm.registerEvents(new Spawners(this), this);
         pm.registerEvents(hud, this);
         pm.registerEvents(tabPack, this);
         try {
@@ -64,8 +57,6 @@ public final class SMPChillOut extends JavaPlugin {
         } catch (Throwable e) {
             getLogger().warning("Pont JEI désactivé (version du serveur non prise en charge) : " + e);
         }
-        pm.registerEvents(sit, this);
-        pm.registerEvents(shulkers, this);
         pm.registerEvents(teleports, this);
 
         TrashCommand trash = new TrashCommand();
@@ -83,6 +74,24 @@ public final class SMPChillOut extends JavaPlugin {
         for (String name : List.of("sethome", "home", "delhome", "homes", "tpa", "tpahere", "tpaccept", "tpdeny", "spawn", "setspawn")) {
             getCommand(name).setExecutor(teleports);
         }
+
+        // After the executors: off = listeners unregistered and commands answering "désactivée".
+        Features features = new Features(this);
+        features.add("hardcore", "Mode hardcore", hardcore::on, hardcore::setOn);
+        features.add("maintenance", "Maintenance", maintenance::on,
+                on -> getServer().dispatchCommand(getServer().getConsoleSender(), "maintenance " + (on ? "on" : "off")));
+        features.add("treecapitator", "Treecapitator", List.of(trees), List.of("treecapitator"), null);
+        features.add("sit", "S'asseoir / s'allonger", List.of(sit), List.of("sit", "lay"), sit::standAll);
+        features.add("shulkers", "Ouvrir les shulkers en main", List.of(shulkers), List.of(), null);
+        features.add("recolte", "Récolte clic droit", List.of(new HarvestListener()), List.of(), null);
+        features.add("tetes", "Têtes des joueurs tués", List.of(new HeadListener()), List.of(), null);
+        features.add("reroll", "Reroll des villageois", List.of(new RerollListener(this)), List.of(), null);
+        features.add("echanges", "Échanges /trade", List.of(trades), List.of("trade"), null);
+        features.add("spawners", "Spawners", List.of(new Spawners(this)), List.of(), null);
+        features.add("homes", "Homes", List.of(), List.of("sethome", "home", "delhome", "homes"), null);
+        features.add("tpa", "TPA", List.of(), List.of("tpa", "tpahere", "tpaccept", "tpdeny"), null);
+        features.add("poubelle", "/trash et /craft", List.of(), List.of("trash", "craft"), null);
+        new WebPanel(this, hardcore, features);
     }
 
     @Override

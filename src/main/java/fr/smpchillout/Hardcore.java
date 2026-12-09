@@ -42,6 +42,13 @@ public final class Hardcore implements Listener {
         return plugin.getConfig().getBoolean("hardcore.actif", true);
     }
 
+    /** Web panel: off brings the eliminated players back, on puts them out again. */
+    public void setOn(boolean on) {
+        plugin.getConfig().set("hardcore.actif", on);
+        plugin.saveConfig();
+        Bukkit.getOnlinePlayers().forEach(this::check);
+    }
+
     public int jokers() {
         return Math.max(0, plugin.getConfig().getInt("hardcore.jokers", 3));
     }
