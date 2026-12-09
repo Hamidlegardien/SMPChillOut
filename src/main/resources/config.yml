@@ -30,6 +30,10 @@ hardcore:
 
 # Options activées/désactivées depuis le panel web (onglet Options), sans redémarrer.
 options:
+  # Tombes coupées : plus de nouvelle tombe, celles qui existent restent protégées.
+  tombes: true
+  # Verrous coupés : les coffres verrouillés s'ouvrent pour tout le monde (le verrou revient quand on rallume).
+  verrous: true
   treecapitator: true
   sit: true
   shulkers: true

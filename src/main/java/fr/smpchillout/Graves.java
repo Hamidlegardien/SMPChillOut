@@ -78,6 +78,8 @@ public final class Graves implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
+        // Option off (panel web): no new grave, the graves already there stay protected.
+        if (!plugin.getConfig().getBoolean("options.tombes", true)) return;
         if (event.getKeepInventory() || !player.hasPermission("smpchillout.graves")) return;
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack drop : event.getDrops()) if (drop != null && !drop.getType().isAir()) items.add(drop.clone());

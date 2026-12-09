@@ -42,7 +42,6 @@ public final class SMPChillOut extends JavaPlugin {
         PluginManager pm = getServer().getPluginManager();
         pm.registerEvents(auth, this); // first: nothing happens before /login
         pm.registerEvents(maintenance, this);
-        pm.registerEvents(new LockListener(locks), this);
         pm.registerEvents(new ShopListener(this, shops), this);
         pm.registerEvents(new Graves(this), this);
         pm.registerEvents(specialItems, this);
@@ -80,6 +79,11 @@ public final class SMPChillOut extends JavaPlugin {
         features.add("hardcore", "Mode hardcore", hardcore::on, hardcore::setOn);
         features.add("maintenance", "Maintenance", maintenance::on,
                 on -> getServer().dispatchCommand(getServer().getConsoleSender(), "maintenance " + (on ? "on" : "off")));
+        features.add("tombes", "Tombes à la mort", () -> getConfig().getBoolean("options.tombes", true), on -> {
+            getConfig().set("options.tombes", on);
+            saveConfig();
+        });
+        features.add("verrous", "Verrous des coffres", List.of(new LockListener(locks)), List.of("lock", "unlock", "trust", "untrust"), null);
         features.add("treecapitator", "Treecapitator", List.of(trees), List.of("treecapitator"), null);
         features.add("sit", "S'asseoir / s'allonger", List.of(sit), List.of("sit", "lay"), sit::standAll);
         features.add("shulkers", "Ouvrir les shulkers en main", List.of(shulkers), List.of(), null);
