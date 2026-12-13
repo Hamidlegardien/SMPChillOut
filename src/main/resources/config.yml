@@ -4,11 +4,6 @@ shops:
   # Distance maximum (en blocs) entre une boutique et son coffre de stock.
   distance-max-coffre: 15
 
-spawn:
-  # Le spawn est protégé sur ce rayon (en blocs) autour du point de spawn, sur toute la hauteur (de la bedrock au ciel).
-  # Le spawn construit par /spawn creer fait 32 blocs : 40 le protège en entier avec ses bords. Minimum 32.
-  rayon: 40
-
 pack-photo:
   # La vraie photo du Tab est envoyée aux joueurs dans un petit pack de ressources.
   # Vide = le lien intégré au plugin (photo d'origine). Pour ta propre photo : héberge

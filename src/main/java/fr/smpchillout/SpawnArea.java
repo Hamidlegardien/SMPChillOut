@@ -58,7 +58,7 @@ import java.util.Set;
 
 /**
  * The server spawn: where new players and players without a bed appear, protected for everyone but admins
- * in a radius of spawn.rayon blocks (40 by default: the 32-block build and its edges), over the whole height,
+ * in a radius of 33 blocks (the 32-block build and its hedge, nothing outside it), over the whole height,
  * from bedrock to the sky. "/spawn creer" builds it.
  */
 public final class SpawnArea implements Listener {
@@ -82,7 +82,7 @@ public final class SpawnArea implements Listener {
     public SpawnArea(JavaPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "spawn.yml");
-        this.radius = Math.max(BUILD_RADIUS, plugin.getConfig().getInt("spawn.rayon", 40));
+        this.radius = BUILD_RADIUS + 1; // only the build: a chest just outside stays free
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
         this.spawn = load(yml, "spawn");
         this.sign = load(yml, "panneau");
@@ -119,7 +119,7 @@ public final class SpawnArea implements Listener {
         }
     }
 
-    /** The protected spawn: spawn.rayon blocks around, whole height. */
+    /** The protected spawn: the build (33 blocks around), whole height. */
     public boolean isInside(Location location) {
         if (spawn == null || location.getWorld() != spawn.getWorld()) return false;
         double dx = location.getX() - spawn.getX();
