@@ -1,4 +1,18 @@
+<div align="center">
+
 # SMPChillOut
+
+**Plugin Paper SMP chill : poubelle, reroll des villageois, protection des coffres**
+
+[![Étoiles](https://img.shields.io/github/stars/Hamidlegardien/SMPChillOut?style=for-the-badge&logo=github&label=%C3%89toiles&color=f5c518)](https://github.com/Hamidlegardien/SMPChillOut/stargazers) [![Téléchargements](https://img.shields.io/github/downloads/Hamidlegardien/SMPChillOut/total?style=for-the-badge&logo=github&label=T%C3%A9l%C3%A9chargements&color=22d3ee)](https://github.com/Hamidlegardien/SMPChillOut/releases) [![Version](https://img.shields.io/github/v/release/Hamidlegardien/SMPChillOut?style=for-the-badge&label=Version&color=8b5cf6)](https://github.com/Hamidlegardien/SMPChillOut/releases/latest) [![Dernier commit](https://img.shields.io/github/last-commit/Hamidlegardien/SMPChillOut?style=for-the-badge&label=Dernier%20commit&color=64748b)](https://github.com/Hamidlegardien/SMPChillOut/commits)
+
+![Paper](https://img.shields.io/badge/Paper-1.21.11-F7CF0D?style=for-the-badge) ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white) ![Gradle](https://img.shields.io/badge/Gradle-02303A?style=for-the-badge&logo=gradle&logoColor=white)
+
+[Télécharger](https://github.com/Hamidlegardien/SMPChillOut/releases/latest) · [Toutes les versions](https://github.com/Hamidlegardien/SMPChillOut/releases) · [Signaler un bug](https://github.com/Hamidlegardien/SMPChillOut/issues)
+
+</div>
+
+---
 
 Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 
@@ -134,3 +148,13 @@ Plugin Paper **1.21.11** tout-en-un pour un SMP chill.
 gradle build
 ```
 Le jar est dans `build/libs/`. Chaque push sur GitHub le compile aussi (onglet Actions), et un tag `v1.0.0` crée une release avec le jar.
+
+---
+
+<div align="center">
+
+<sub>⭐ Si le projet te plaît, laisse une étoile sur GitHub !</sub>
+
+<sub>Développé par <a href="https://github.com/Hamidlegardien">Hamid</a></sub>
+
+</div>
